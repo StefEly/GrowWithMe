@@ -115,7 +115,7 @@ with st.container():
 
 # ---------------------------------------------------------------- garis waktu
 st.header("Jadwal per usia")
-st.pills("Lompat ke usia (bulan)", list(per_usia), key="imun_lompat", on_change=lompat)
+st.pills("Lompat ke usia (bulan)", list(per_usia), key="imun_lompat", on_change=lompat, width="stretch", wrap=False)
 for usia, kelompok in per_usia.items():
     st.session_state[kunci_usia(usia)] = terbuka[usia]
     with st.container(key=f"imun_garis_{usia}"), st.expander(

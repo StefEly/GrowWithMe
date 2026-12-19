@@ -575,7 +575,7 @@ elif part == "pages":
     print(storage.DATA_PATH.read_text(encoding="utf-8"))
     at.switch_page("pages/beranda.py").run(); ok(at, "beranda")
     assert len(ikon(at)) == 6 and "Tippy" not in html(at) + " ".join(b.label for b in at.button)
-    # Tombol "Kembali" dan navigasi bawah dibuat di app.py, yang dilewati AppTest saat pindah halaman: DICEK MANUAL DI BROWSER
+    # Tombol "Kembali" dan footer dibuat di app.py, yang dilewati AppTest saat pindah halaman di sini: dicek di mode "tampilan"
     assert {"Tahukah kamu?", "Artikel untukmu"} <= {h.value for h in at.header} and "Penting diketahui" not in html(at)
     for k in ["buka_tips", next(b.key for b in at.button if b.key and b.key.startswith("baca_"))]:
         at.button(key=k).click().run(); ok(at, f"pop up {k}"); assert html(at).count('class="gwm-artikel"') == 1
@@ -641,6 +641,17 @@ elif part in ("pembuka", "beranda", "publik", "tampilan"):
     def ke(at, hal): return baik(at.switch_page(f"pages/{hal}.py").run())
     def klik(at, key): return baik(at.button(key=key).click().run())
     def utama(at): at._finished_page_script_hash = ""; return at  # AppTest bawaan melewati app.py mulai run kedua; ini membuatnya dijalankan lagi
+    JUDUL = {"beranda": "GrowWithMe!", "pertumbuhan": "Pertumbuhan", "wippy": "Wippy", "imunisasi": "Imunisasi", "milestone": "Milestone", "profil": "Profil Anak", "info": "Parenting Knowledge Hub"}
+    from streamlit.runtime.pages_manager import PagesManager
+    awal_asli = PagesManager.__init__
+    def awal_navigasi(self, *a, **k): awal_asli(self, *a, **k); PagesManager.uses_pages_directory = False
+    def buka(at, hal):
+        """Pindah halaman lewat app.py seperti di browser, jadi footer dan tombol Kembali ikut digambar.
+
+        Tanpa tambalan ini AppTest menganggap folder pages/ sebagai mode lama dan melewati app.py. Judulnya dicek supaya pasti sampai.
+        """
+        with patch.object(PagesManager, "__init__", awal_navigasi): baik(at.switch_page(f"pages/{hal}.py").run())
+        assert f"<h1>{JUDUL[hal]}</h1>" in html(at), hal; return at
     def kunci(at): return [b.key for b in at.button]
     def simpanan(): return json.loads(tmp.read_text(encoding="utf-8"))
     def lahir(bulan): t, b = divmod(hari_ini.year * 12 + hari_ini.month - 1 - bulan, 12); return date(t, b + 1, 1)
@@ -850,7 +861,7 @@ elif part == "publik":
         baik(at.run()); assert demo(at) == int(publik), nilai
     os.environ["GWM_PUBLIC_MODE"] = "1"; at = app(); klik(utama(at), "kenalan_lewati")
     for hal in ("beranda", "pertumbuhan", "wippy", "imunisasi", "milestone", "profil", "info"):
-        baik(utama(ke(at, hal)).run()); assert demo(at) == 1, hal
+        assert demo(buka(at, hal)) == 1, hal
     del os.environ["GWM_PUBLIC_MODE"]
     print("ok tanpa banner, baris footer tepat satu di setiap halaman, dan aktivasi lewat secrets")
 
@@ -865,15 +876,19 @@ elif part == "tampilan":
     import tomllib
     from core.faq_aplikasi import DATA_LOKAL, DATA_PUBLIK, app_faq
     KREDIT = "Made with care by Emerentiana Sundrawan, Stefanie Elysia, and Celine Johana Anggita."
-    HAL = ("beranda", "pertumbuhan", "wippy", "imunisasi", "milestone", "profil", "info")
+    HAL = tuple(JUDUL)
     def faq(at): return [p.proto.body for p in at.get("html") if 'class="gwm-faq"' in p.proto.body]
-    def buka(at, hal): return baik(utama(ke(at, hal)).run())  # app.py ikut dijalankan
     at = app(); assert html(at).count(KREDIT) == 1 and "Langkah 1 dari 4" in html(at); klik(utama(at), "kenalan_lewati")  # pengenalan, tanpa profil
     for dengan_profil in (False, True):
         if dengan_profil: profil_baru(18); at = app()
         for hal in HAL: assert html(buka(at, hal)).count(KREDIT) == 1, hal
     profil_baru(61); assert html(buka(app(), "pertumbuhan")).count(KREDIT) == 1  # halaman berhenti dengan st.stop()
     print("ok footer tepat satu di setiap halaman")
+    def kembali(at): return [x.proto for x in at.get("page_link") if x.proto.label == "Kembali"]
+    at = app()
+    for hal in HAL:
+        k = kembali(buka(at, hal)); assert len(k) == (hal != "beranda") and all(x.page in ("", "beranda") for x in k), (hal, k)
+    print("ok tombol Kembali di setiap halaman selain Beranda")
     tanya = [q for q, _ in app_faq(False)]; assert 7 <= len(tanya) <= 9 and len(set(tanya)) == len(tanya)
     for publik in (False, True):
         if publik: os.environ["GWM_PUBLIC_MODE"] = "1"

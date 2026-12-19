@@ -10,7 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 from core.pembuka import show_intro, show_splash
-from core.ui import back_link, bottom_nav, error_card, footer
+from core.ui import back_link, bottom_nav, error_card, footer, page_transition
 
 ROOT = Path(__file__).resolve().parent
 
@@ -32,6 +32,7 @@ HALAMAN_LAIN = [
 ]
 
 halaman = st.navigation(HALAMAN + HALAMAN_LAIN, position="hidden")
+page_transition(halaman.title)
 show_splash()
 footer()  # tampil paling bawah lewat CSS; dibuat di sini supaya tetap ada saat halaman memanggil st.stop()
 try:
@@ -43,7 +44,7 @@ except Exception:  # st.stop() dan st.rerun() bukan turunan Exception, jadi tida
 
 # Sebelum halaman.run(), supaya navigasi tetap ada saat halaman memanggil st.stop()
 bottom_nav(HALAMAN, halaman)
-if halaman.title in [h.title for h in HALAMAN_LAIN]:
+if halaman.title != HALAMAN[0].title:  # Beranda adalah halaman awal, jadi tidak punya tombol Kembali
     back_link(HALAMAN[0])
 try:
     halaman.run()

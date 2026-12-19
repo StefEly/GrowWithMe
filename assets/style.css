@@ -273,10 +273,9 @@ h3 { font-size: var(--teks-kartu) !important; }
   border-color: #2F6B45;
   color: #FFFFFF;
 }
-[data-testid="stForm"] button[data-variant="segmented_control"][aria-checked="true"] p {
-  color: #FFFFFF;
-  font-weight: 700;
-}
+[data-testid="stForm"] button[data-variant="segmented_control"][aria-checked="true"] p { color: #FFFFFF; }
+[data-testid="stForm"] button[data-variant="segmented_control"] { min-height: 2.5rem; }
+[data-testid="stForm"] button[data-variant="segmented_control"] p { font-size: 0.88rem; font-weight: 600; }
 [data-testid="stForm"] h3 { padding: 0.6rem 0 0.8rem; }
 
 /* ---------- Kotak informasi ---------- */
@@ -558,10 +557,63 @@ h3 { font-size: var(--teks-kartu) !important; }
   min-width: 0;
 }
 
-/* ---------- Beranda: chip kategori ---------- */
-.st-key-chip_kategori { gap: 0.5rem; }
-[class*="st-key-chipkat_"] button { min-height: 2.25rem; padding: 0.2rem 0.9rem; border: none; background: #E3F0E3; }
-[class*="st-key-chipkat_"] button p { color: var(--warna-heading); font-size: 0.85rem; font-weight: 600; }
+/* ---------- Tab dan chip kategori: satu baris yang digeser ke samping ---------- */
+.st-key-chip_kategori,
+[data-testid="stButtonGroup"] [role="radiogroup"]:has(> [data-variant="pills"]) {
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 0.5rem;
+  /* sampai ke tepi bingkai, dengan ruang supaya garis fokus dan bayangan tidak terpotong */
+  width: calc(100% + 2.5rem) !important;
+  max-width: none !important;
+  margin: -0.35rem -1.25rem !important;
+  padding: 0.35rem 1.25rem !important;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 1.25rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+@media (hover: hover) { /* pengguna mouse butuh batang geser; tipis dan tanpa panah */
+  .st-key-chip_kategori,
+  [data-testid="stButtonGroup"] [role="radiogroup"]:has(> [data-variant="pills"]),
+  .st-key-untukmu { scrollbar-width: auto; }
+  .st-key-chip_kategori::-webkit-scrollbar,
+  [data-testid="stButtonGroup"] [role="radiogroup"]::-webkit-scrollbar,
+  .st-key-untukmu::-webkit-scrollbar { height: 5px; background: transparent; }
+  .st-key-chip_kategori::-webkit-scrollbar-thumb,
+  [data-testid="stButtonGroup"] [role="radiogroup"]::-webkit-scrollbar-thumb,
+  .st-key-untukmu::-webkit-scrollbar-thumb { border-radius: 999px; background: #CFE2D1; }
+}
+.st-key-chip_kategori > *,
+[data-testid="stButtonGroup"] [data-variant="pills"] { flex: 0 0 auto !important; scroll-snap-align: start; }
+[class*="st-key-chipkat_"] button,
+[data-testid="stButtonGroup"] [data-variant="pills"] {
+  height: 2.5rem;
+  min-height: 2.5rem;
+  min-width: 2.75rem;
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid transparent; /* lebarnya sama saat dipilih maupun tidak */
+  border-radius: 999px;
+  background: #E3F0E3;
+}
+[class*="st-key-chipkat_"] button p,
+[data-testid="stButtonGroup"] [data-variant="pills"] p {
+  color: var(--warna-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 170ms ease;
+}
+[data-testid="stButtonGroup"] [data-variant="pills"] { border-color: #D5D0C3; background: #FFFFFF; }
+[data-testid="stButtonGroup"] [data-variant="pills"][aria-checked="true"] {
+  border-color: #2F6B45;
+  background: #2F6B45;
+  scroll-initial-target: nearest; /* tab aktif langsung terlihat saat halaman dibuka (browser baru) */
+}
+[data-testid="stButtonGroup"] [data-variant="pills"][aria-checked="true"] p { color: #FFFFFF; }
 .st-key-chipkat_perkembangan button { background: #FBE3D3; }
 .st-key-chipkat_imunisasi button { background: #E2ECF8; }
 .st-key-chipkat_kesehatan button { background: #FBF1D6; }
@@ -685,7 +737,8 @@ h3 { font-size: var(--teks-kartu) !important; }
   border-radius: 0 0 4px 4px;
   background: #2F6B45;
 }
-.st-key-bottom_nav [class*="_aktif"] [data-testid="stIconMaterial"] { transform: scale(1.18); }
+.st-key-bottom_nav [data-testid="stIconMaterial"] { font-size: 1.35rem; }
+.st-key-bottom_nav a:active [data-testid="stIconMaterial"] { transform: translateY(-3px); }
 
 /* ---------- Tombol kembali ---------- */
 .st-key-kembali a { width: fit-content; padding: 0.3rem 0.9rem 0.3rem 0.6rem; border-radius: 999px; background: #E3F0E3; }
@@ -724,26 +777,24 @@ h3 { font-size: var(--teks-kartu) !important; }
 [class*="st-key-hub_"]:active { transform: scale(0.97); }
 [class*="st-key-baca_"] button:is(:hover, :active) { transform: none; } /* yang bergerak kartunya */
 
+/* ---------- Animasi masuk ---------- */
+/* Navigasi bawah dan splash dikecualikan: transform pada pembungkusnya merusak position: fixed */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]
+  > :not(:has(> .st-key-bottom_nav)):not(:has(> .st-key-splash)) {
+  animation: 220ms ease-out var(--animasi-halaman, gwm-masuk);
+}
+.st-key-percakapan > * { animation: gwm-masuk 220ms ease-out; }
 @keyframes gwm-masuk {
   from { opacity: 0; transform: translateY(8px); }
 }
-.gwm-card,
-[class*="st-key-notis_"],
-[class*="st-key-hub_"],
-.st-key-menu button { animation: gwm-masuk 260ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .gwm-splash,
-  .gwm-splash .gwm-maskot,
-  [class*="st-key-kenalan_"],
-  .gwm-card,
-  [class*="st-key-notis_"],
-  [class*="st-key-hub_"],
-  .st-key-menu button { animation: none; }
-  [data-testid="stButton"] button,
-  [data-testid="stFormSubmitButton"] button,
-  [data-testid="stButtonGroup"] button,
-  [data-testid="stPageLink"] a,
-  .gwm-fitur,
-  [class*="st-key-hub_"] { transition: none; transform: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; /* jeda splash tetap berlaku, jadi splash tetap menutup sendiri */
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:is(:hover, :active), a:is(:hover, :active), .gwm-fitur:hover,
+  [class*="st-key-hub_"]:is(:hover, :active) { transform: none !important; }
 }

@@ -155,7 +155,7 @@ def icon_card(icon, title, body, color=CATEGORY_COLORS["Pertumbuhan"]):
 def category_chips(kategori):
     """Chip pastel yang bisa ditekan. Mengembalikan nama yang baru ditekan, atau None. Warnanya ada di style.css."""
     dipilih = None
-    with st.container(key="chip_kategori", horizontal=True, gap=None):
+    with st.container(key="chip_kategori", horizontal=True, wrap=False, gap=None):
         for k in kategori:
             if st.button(k, key=f"chipkat_{k.lower()}"):
                 dipilih = k
@@ -345,6 +345,28 @@ def saving():
         toast_saved()
 
 
+def page_transition(nama):
+    """Animasi masuk isi halaman. Nama animasinya berbeda per halaman, supaya browser mengulangnya setiap pindah halaman."""
+    kode = "".join(c for c in nama.lower() if c.isalnum())
+    st.html(
+        f"<style>@keyframes gwm-halaman-{kode} {{ from {{ opacity: 0; transform: translateY(10px); }} }} "
+        f":root {{ --animasi-halaman: gwm-halaman-{kode}; }}</style>"
+    )
+
+
+# Tab yang baru dipilih digeser ke tengah barisnya. Dipasang sekali per pemuatan browser; tanpa ini tab tetap berfungsi.
+GESER_TAB = """<script>
+if (!window.gwmGeserTab) {
+  window.gwmGeserTab = true;
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest('[data-testid="stButtonGroup"] button[data-variant="pills"]');
+    if (!tab) return;
+    const halus = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    tab.scrollIntoView({ behavior: halus ? "smooth" : "auto", inline: "center", block: "nearest" });
+  });
+}
+</script>"""
+
 PEMBUAT = "Made with care by Emerentiana Sundrawan, Stefanie Elysia, and Celine Johana Anggita."
 
 
@@ -352,7 +374,8 @@ def footer():
     """Catatan kecil di bawah setiap halaman. Baris "Versi demo" hanya dalam mode publik."""
     demo = "<div>Versi demo · data hanya tersimpan di tab ini</div>" if storage.public_mode() else ""
     with st.container(key="footer"):
-        st.html(f'<footer class="gwm-footer"><div>{escape(PEMBUAT)}</div>{demo}</footer>')
+        st.html(f'<footer class="gwm-footer"><div>{escape(PEMBUAT)}</div>{demo}</footer>{GESER_TAB}',
+                unsafe_allow_javascript=True)  # isinya teks tetap, tanpa masukan pengguna
 
 
 def faq_list(isi):
@@ -375,7 +398,7 @@ def error_card():
 
 
 def back_link(page):
-    """Tautan "← Kembali" untuk halaman yang tidak ada di navigasi bawah."""
+    """Tautan "← Kembali" ke Beranda, di atas judul setiap halaman selain Beranda."""
     with st.container(key="kembali"):
         st.page_link(page, label="Kembali", icon=":material/arrow_back:")
 

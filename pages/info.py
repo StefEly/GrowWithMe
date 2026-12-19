@@ -13,7 +13,8 @@ artikel = load_articles()
 profil = usable_profile()
 
 cari = st.text_input("Cari bacaan", placeholder="Misalnya: MPASI, demam, stunting", key="cari_hub")
-kategori = st.pills("Kategori", article_categories(artikel), key="kategori_hub", help="Ketuk lagi untuk melihat semua.")
+kategori = st.pills("Kategori", article_categories(artikel), key="kategori_hub", help="Ketuk lagi untuk melihat semua.",
+                    width="stretch", wrap=False)
 umur = None
 if profil and not age_limit_info(profil, "Semua bacaan tetap bisa dibuka."):
     umur_bulan = age_parts(profil["tanggal_lahir"], date.today())[0]

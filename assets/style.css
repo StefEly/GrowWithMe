@@ -227,14 +227,9 @@ h2 { font-size: 1.25rem !important; }
   overflow-wrap: anywhere;
 }
 .gwm-kecil a { color: #2F6B45; }
-.gwm-publik { /* banner mode demo publik */
-  padding: 0.5rem 0.8rem;
-  border-radius: 12px;
-  background: #ECEAE4;
-  color: #4A564E;
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
+/* Dibuat sebelum isi halaman (lihat app.py), tetapi ditampilkan paling bawah */
+.st-key-footer { order: 99; }
+.gwm-footer { color: #5B6A60; font-size: 0.78rem; line-height: 1.5; text-align: center; }
 .gwm-risiko .gwm-card-body { margin-top: 0.5rem; }
 .gwm-gawat {
   background: #F9DEDA;

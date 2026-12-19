@@ -478,7 +478,7 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 
 **Siap deploy (sesi E, 19 Desember 2026): Streamlit Community Cloud lewat GitHub.** Push dan deploy dilakukan sendiri oleh tim; **belum pernah dijalankan di Community Cloud**.
 
-- **Mode publik** (`public_mode()` di `core/storage.py`): aktif jika secrets berisi `PUBLIC_MODE = true` atau variabel lingkungan `GWM_PUBLIC_MODE=1`. Semua data (profil, pengukuran, imunisasi, milestone) hanya ada di `st.session_state` per pengunjung; tidak ada yang ditulis ke disk, dan cadangan `profil.rusak-*` tidak berjalan. Data hilang saat tab ditutup atau dimuat ulang. Banner netral (`public_banner()`) tampil satu kali di atas setiap halaman, termasuk pengenalan.
+- **Mode publik** (`public_mode()` di `core/storage.py`): aktif jika secrets berisi `PUBLIC_MODE = true` atau variabel lingkungan `GWM_PUBLIC_MODE=1`. Semua data (profil, pengukuran, imunisasi, milestone) hanya ada di `st.session_state` per pengunjung; tidak ada yang ditulis ke disk, dan cadangan `profil.rusak-*` tidak berjalan. Data hilang saat tab ditutup atau dimuat ulang. Banner "Mode demo publik" dihapus pada sesi F; gantinya satu baris "Versi demo · data hanya tersimpan di tab ini" di footer (`footer()` di `core/ui.py`), hanya dalam mode publik.
 - **Mode lokal** (bawaan) tetap memakai `data/profil.json`. `address = "localhost"` dihapus dari `.streamlit/config.toml` karena berisiko membuat aplikasi tidak terjangkau di Community Cloud (belum terbukti, hanya kehati-hatian). Gantinya, `core/storage.py` menolak pengunjung yang alamat IP-nya bukan localhost sebelum data dibaca. Ini juga pengaman jika `PUBLIC_MODE` lupa diisi, tetapi jangan diandalkan: jika proxy server tampil sebagai localhost, pengaman ini tidak aktif.
 - **Git:** `.gitignore` mengecualikan data pribadi, `Dataset/`, dan notebook (kecuali tiga artefak model). `.gitattributes` (`* -text`) menjaga isi file tetap sama byte demi byte, supaya sha256 di dokumen ini tetap cocok.
 - **Paket:** `requirements.txt` hanya untuk aplikasi (ditambah `scipy` dan `starlette` yang dikunci); paket notebook ada di `requirements-dev.txt`. Python 3.14.3. Semua paket punya wheel Linux untuk Python 3.14.
@@ -565,7 +565,7 @@ Aplikasi harus:
 3. Chatbot FAQ: (a) anggota tim menulis set uji baru tanpa membuka faq.csv atau set validasi (`chatbot/TEMPLATE_test_tim.csv` + `chatbot/daftar_topik_faq.md`), lalu menjalankan `python chatbot/evaluate_chatbot.py check --file ...` dan, jika bersih, `test --file ...` **satu kali**. Hasilnya menjadi angka resmi v3. (b) Memverifikasi 40 jawaban di `chatbot/faq.csv` terhadap sumber resmi. (c) Memperbanyak FAQ hingga 100–200 pasang. Ini pekerjaan paling lama, karena kontennya tidak bisa dibuat otomatis dengan kode. `val_questions.csv` dan `val2_questions.csv` hanya untuk validasi.
 4. Memverifikasi data milestone terhadap dokumen CDC, memverifikasi data imunisasi terhadap Kepmenkes, dan mengisi `vaksin_deskripsi.csv`.
 5. Membuat perhitungan dan grafik Berat Badan menurut Umur dan Berat Badan menurut Panjang/Tinggi Badan.
-6. Push ke GitHub dan deploy ke Streamlit Community Cloud (langkah di README.md), lalu memastikan banner mode publik muncul.
+6. Push ke GitHub dan deploy ke Streamlit Community Cloud (langkah di README.md), lalu memastikan baris "Versi demo" muncul di footer.
 7. Memeriksa tampilan sesi C2 dan D di browser (splash, pengenalan, Beranda baru, pop up Milestone, chip kategori).
 
 ## 10. Struktur Repositori (bagian utama)

@@ -46,7 +46,7 @@ Uji otomatis: `.venv\Scripts\python.exe tests/uji_aplikasi.py <mode>`. Daftar mo
    PUBLIC_MODE = true
    ```
 
-5. Tekan **Deploy**, lalu pastikan banner "Mode demo publik" muncul di bagian atas.
+5. Tekan **Deploy**, lalu pastikan baris "Versi demo" muncul di footer (bagian paling bawah halaman).
 
 **Mode publik** menyimpan data di sesi browser tiap pengunjung, bukan di `data/profil.json`. Pengunjung tidak bisa melihat data satu sama lain, dan datanya hilang saat tab ditutup atau dimuat ulang. Jangan memasukkan data identitas sungguhan.
 

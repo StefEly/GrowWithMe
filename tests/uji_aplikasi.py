@@ -11,7 +11,7 @@
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py pembuka   (splash, pengenalan, validasi profil, batas usia, tanggal dan file rusak)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py beranda   (ringkasan anak, "Perlu diperhatikan", pop up Milestone, chip kategori, tanya Wippy dari hasil)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py skenario  (10 pertanyaan ke Wippy; hasilnya ditulis apa adanya ke tests/hasil_uji_wippy.md)
-    .venv\\Scripts\\python.exe tests/uji_aplikasi.py publik    (mode publik: tidak menulis ke disk, pengunjung terpisah, banner; mode lokal menolak akses luar)
+    .venv\\Scripts\\python.exe tests/uji_aplikasi.py publik    (mode publik: tidak menulis ke disk, pengunjung terpisah, tanpa banner, baris "Versi demo" di footer; mode lokal menolak akses luar)
 
 Memakai data sementara, bukan data/profil.json. AppTest tidak menjalankan JavaScript, jadi error
 yang hanya muncul di browser (misalnya saat grafik digambar) tetap harus dicek secara manual.
@@ -803,7 +803,9 @@ elif part == "skenario":
         + "\n".join(baris) + "\n", encoding="utf-8")
     print("ringkasan:", ringkas)
 elif part == "publik":
-    BANNER = "Mode demo publik: data si kecil hanya tersimpan di tab browser ini dan hilang saat tab ditutup. Jangan masukkan data identitas sungguhan."
+    DEMO = "Versi demo · data hanya tersimpan di tab ini"
+    def demo(at):  # jumlah baris "Versi demo"; banner lama tidak boleh muncul lagi dalam mode apa pun
+        h = html(at); assert "Mode demo publik" not in h and "gwm-publik" not in h; return h.count(DEMO)
     LEWATI = {".venv", ".git", "Dataset", "__pycache__"}
     def disk():  # isi folder proyek dan folder data sementara: {path: (ukuran, waktu ubah)}
         hasil = {}
@@ -827,7 +829,7 @@ elif part == "publik":
     for nama_file, awal in (("tidak ada", None), ("milik orang lain", json.dumps({"profil": {"nama": "Rahasia", "tanggal_lahir": lahir(9).isoformat(), "jenis_kelamin": "perempuan"}, "pengukuran": []})), ("rusak", "{rusak")):
         if awal: tmp.parent.mkdir(parents=True, exist_ok=True); tmp.write_text(awal, encoding="utf-8")
         os.environ["GWM_PUBLIC_MODE"] = "1"; sebelum = disk()
-        a, b = app(), app(); assert all("Selamat datang" in html(x) and html(x).count(BANNER) == 1 and not x.warning for x in (a, b))
+        a, b = app(), app(); assert all("Selamat datang" in html(x) and demo(x) == 1 and not x.warning for x in (a, b))
         isi(a, "Ani", 18, 81.0, "IMN01")
         assert data(b)["profil"] is None; ke(b, "beranda"); assert "Kenalan dulu" in html(b) and "Ani" not in html(b)
         isi(b, "Banu", 12, 75.0, "IMN02"); ke(a, "beranda"); assert "Halo, Ani!" in html(a) and "Banu" not in html(a) and data(a)["profil"]["nama"] == "Ani"
@@ -839,16 +841,20 @@ elif part == "publik":
     at = app(); tmp.unlink(missing_ok=True); [f.unlink() for f in tmp.parent.glob("profil.rusak-*.json")]
 
     os.environ["GWM_PUBLIC_MODE"] = "1"; at = app(); [klik(utama(at), "kenalan_lanjut") for _ in range(3)]
-    assert "Data disimpan di tab browser ini" in html(at) and html(at).count(BANNER) == 1; del os.environ["GWM_PUBLIC_MODE"]
+    assert "Data disimpan di tab browser ini" in html(at) and demo(at) == 1; del os.environ["GWM_PUBLIC_MODE"]
     for nilai, publik in ((True, True), ("true", True), (False, False), (None, False)):  # lewat secrets; None = tanpa PUBLIC_MODE
         at = AppTest.from_file(str(root / "app.py"), default_timeout=50); at.session_state["gwm_splash_selesai"] = True
         at.secrets["LAIN"] = "x"
         if nilai is not None: at.secrets["PUBLIC_MODE"] = nilai
-        baik(at.run()); assert (BANNER in html(at)) == publik, nilai
-    print("ok banner dan aktivasi lewat secrets")
+        baik(at.run()); assert demo(at) == int(publik), nilai
+    os.environ["GWM_PUBLIC_MODE"] = "1"; at = app(); klik(utama(at), "kenalan_lewati")
+    for hal in ("beranda", "pertumbuhan", "wippy", "imunisasi", "milestone", "profil", "info"):
+        baik(utama(ke(at, hal)).run()); assert demo(at) == 1, hal
+    del os.environ["GWM_PUBLIC_MODE"]
+    print("ok tanpa banner, baris footer tepat satu di setiap halaman, dan aktivasi lewat secrets")
 
     # Mode lokal: seperti semula, dan hanya untuk localhost
-    assert not storage.public_mode(); at = app(); assert BANNER not in html(at) and not at.error and not tmp.exists()
+    assert not storage.public_mode(); at = app(); assert demo(at) == 0 and not at.error and not tmp.exists()
     storage.save_profile("Budi", lahir(18), "laki-laki"); assert simpanan()["profil"]["nama"] == "Budi" and "Halo, Budi!" in html(app())
     with patch.object(ContextProxy, "ip_address", new_callable=PropertyMock, return_value="192.168.1.9"):
         at = app(); assert at.error and "mode lokal" in at.error[0].value and "Budi" not in html(at)

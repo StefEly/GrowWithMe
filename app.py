@@ -10,7 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 from core.pembuka import show_intro, show_splash
-from core.ui import back_link, bottom_nav, error_card, public_banner
+from core.ui import back_link, bottom_nav, error_card, footer
 
 ROOT = Path(__file__).resolve().parent
 
@@ -33,7 +33,7 @@ HALAMAN_LAIN = [
 
 halaman = st.navigation(HALAMAN + HALAMAN_LAIN, position="hidden")
 show_splash()
-public_banner()
+footer()  # tampil paling bawah lewat CSS; dibuat di sini supaya tetap ada saat halaman memanggil st.stop()
 try:
     show_intro()
 except Exception:  # st.stop() dan st.rerun() bukan turunan Exception, jadi tidak ikut tertangkap

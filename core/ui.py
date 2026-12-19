@@ -345,13 +345,11 @@ def saving():
         toast_saved()
 
 
-def public_banner():
-    """Pemberitahuan netral di atas aplikasi, hanya dalam mode publik (lihat storage.public_mode())."""
-    if storage.public_mode():
-        st.html(
-            '<div class="gwm-publik" role="note">Mode demo publik: data si kecil hanya tersimpan di tab browser ini dan '
-            'hilang saat tab ditutup. Jangan masukkan data identitas sungguhan.</div>'
-        )
+def footer():
+    """Catatan kecil di bawah setiap halaman, hanya dalam mode publik (lihat storage.public_mode())."""
+    with st.container(key="footer"):
+        if storage.public_mode():
+            st.html('<div class="gwm-footer">Versi demo · data hanya tersimpan di tab ini</div>')
 
 
 def error_card():

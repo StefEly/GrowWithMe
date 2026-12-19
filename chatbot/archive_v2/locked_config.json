@@ -1,0 +1,39 @@
+{
+  "dikunci_pada": "2026-12-18T20:03:11",
+  "pendekatan": "D. + cakupan kosakata FAQ minimum",
+  "aturan_pemilihan": "TIDAK ada yang memenuhi target; dipilih CV keseluruhan tertinggi",
+  "retrieval": {
+    "alpha": 0.5,
+    "remove_stopwords": true,
+    "word_ngram": [
+      1,
+      2
+    ],
+    "char_ngram": [
+      3,
+      5
+    ]
+  },
+  "aturan_penolakan": {
+    "threshold": 0.34,
+    "min_word_score": 0.0,
+    "min_vocab_coverage": 0.3,
+    "min_margin": 0.0
+  },
+  "sha256_faq": "0edfd6ecab52b8579a800a4315cf851f2c43f15360986edbf4508e354fd6ebeb",
+  "sha256_val": "08f3d754ded5bf75282e9db234b5a0e0c3c6d477f7c71bc613743dc1d04dba59",
+  "hasil_validasi": {
+    "n_dalam_topik": 50,
+    "n_luar_topik": 10,
+    "top1": 0.84,
+    "top3": 0.9,
+    "jawab_benar": 0.84,
+    "salah_tolak": 0.08,
+    "tolak_luar": 0.8,
+    "keseluruhan": 0.8333333333333334,
+    "cv_jawab_benar": 0.82,
+    "cv_tolak_luar": 0.7,
+    "cv_keseluruhan": 0.8,
+    "waktu_ms": 3.247706333252912
+  }
+}

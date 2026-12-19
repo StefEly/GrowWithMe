@@ -1,0 +1,86 @@
+{
+  "task": "Height-for-Age growth status (Normal / Stunted / Severely Stunted)",
+  "features": [
+    "Gender",
+    "Age (Month)",
+    "Height",
+    "HAZ_WHO"
+  ],
+  "gender_encoding": {
+    "0": "perempuan",
+    "1": "laki-laki"
+  },
+  "age_offset_months": 0.5,
+  "class_order": [
+    "Normal",
+    "Severely Stunted",
+    "Stunted"
+  ],
+  "who_thresholds": {
+    "Severely Stunted": "z < -3",
+    "Stunted": "-3 <= z < -2",
+    "Normal": "z >= -2"
+  },
+  "test_metrics": {
+    "WHO Baseline (LMS)": {
+      "Accuracy": 0.9439146800501882,
+      "Macro Precision": 0.9273135497470655,
+      "Macro Recall": 0.9301546894156886,
+      "Macro F1": 0.9285557929973175,
+      "Weighted F1": 0.9436867896741848,
+      "SevStunted Precision": 0.898828541001065,
+      "SevStunted Recall": 0.9284928492849285,
+      "SevStunted F1": 0.9134199134199135
+    },
+    "Exp1 Decision Tree": {
+      "Accuracy": 0.8243412797992472,
+      "Macro Precision": 0.8272164711006958,
+      "Macro Recall": 0.724199301515676,
+      "Macro F1": 0.7593544737291621,
+      "Weighted F1": 0.817780193382533,
+      "SevStunted Precision": 0.8805970149253731,
+      "SevStunted Recall": 0.5192519251925193,
+      "SevStunted F1": 0.6532871972318339
+    },
+    "Exp2 Balanced Decision Tree": {
+      "Accuracy": 0.8432873274780427,
+      "Macro Precision": 0.805594019486231,
+      "Macro Recall": 0.8094080960082132,
+      "Macro F1": 0.806763423815347,
+      "Weighted F1": 0.8420643661854101,
+      "SevStunted Precision": 0.7443298969072165,
+      "SevStunted Recall": 0.7942794279427943,
+      "SevStunted F1": 0.768493879723257
+    },
+    "Exp3 Random Forest": {
+      "Accuracy": 0.9174404015056462,
+      "Macro Precision": 0.8854972647703109,
+      "Macro Recall": 0.9179660787103038,
+      "Macro F1": 0.9003953924815079,
+      "Weighted F1": 0.9184680632921708,
+      "SevStunted Precision": 0.8357771260997068,
+      "SevStunted Recall": 0.9405940594059405,
+      "SevStunted F1": 0.8850931677018633
+    },
+    "Exp4 Logistic Regression": {
+      "Accuracy": 0.7744040150564617,
+      "Macro Precision": 0.7071843818798977,
+      "Macro Recall": 0.7610558591064306,
+      "Macro F1": 0.7271858289109661,
+      "Weighted F1": 0.7808503866466487,
+      "SevStunted Precision": 0.5620031796502385,
+      "SevStunted Recall": 0.7777777777777778,
+      "SevStunted F1": 0.6525149976926626
+    },
+    "Exp5 RF + fitur WHO": {
+      "Accuracy": 0.9421580928481806,
+      "Macro Precision": 0.9228931261280028,
+      "Macro Recall": 0.9362082444420228,
+      "Macro F1": 0.9293457485897098,
+      "Weighted F1": 0.9424156981343474,
+      "SevStunted Precision": 0.8982161594963274,
+      "SevStunted Recall": 0.9416941694169417,
+      "SevStunted F1": 0.9194414607948442
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "dijalankan_pada": "2026-12-18T20:19:14",
+  "dipaksa_ulang": false,
+  "sha256_test": "c62190f5d6b160d847d82ebb518bdd9cfe9b155d77e112b9e1a5a3d4648bce65",
+  "konfigurasi": {
+    "threshold": 0.34,
+    "min_word_score": 0.0,
+    "min_vocab_coverage": 0.3,
+    "min_margin": 0.0
+  },
+  "pendekatan": "D. + cakupan kosakata FAQ minimum",
+  "hasil": {
+    "top1": 0.525,
+    "top3": 0.8,
+    "jawab_benar": 0.4,
+    "salah_tolak": 0.25,
+    "tolak_luar": 0.9333333333333333,
+    "keseluruhan": 0.5454545454545454,
+    "waktu_ms": 1.6256254515610635
+  }
+}

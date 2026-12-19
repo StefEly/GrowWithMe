@@ -1,0 +1,56 @@
+test_id,question,expected_id,tipe
+1,"Halo, tetangga bilang anak saya kemungkinan stunting karena badannya kecil. Sebenarnya stunting itu kondisi seperti apa ya?",1,kalimat_panjang
+2,"Saya mau mengukur tinggi si kecil sendiri pakai meteran jahit di rumah, posisinya yang benar bagaimana?",2,kalimat_panjang
+3,"Apakah balita wajib dibawa timbang tiap bulan, atau cukup beberapa bulan sekali saja?",3,formal
+4,"Di grafik tertulis -2,3 SD untuk tinggi badan. Itu artinya bagaimana dan apakah mengkhawatirkan?",4,kalimat_panjang
+5,"Sudah tiga kali ke posyandu timbangan anak saya tetap di angka yang sama, apa yang sebaiknya saya lakukan?",5,kalimat_panjang
+6,"Langkah apa saja yang bisa dilakukan sejak hamil spaya anak nanti tidak pendek?",6,salah_ketik
+7,"Mertua menyuruh bayi saya yang baru 4 bulan diberi pisang kerok. Sebenarnya kapan waktu yang tepat untuk mulai makan?",7,kalimat_panjang
+8,"Untuk suapan pertama si kecil, bahan makanan apa yang paling dianjurkan?",8,formal
+9,"In a day, anak 10 bulan idealnya dikasih makan berapa kali ya? Plus snack-nya juga.",9,campur_inggris
+10,"Bayi saya umur 7 bulan masih makan bubur yang halus sekali, kapan sebaiknya mulai ditingkatkan kekentalannya?",10,kalimat_panjang
+11,"Bolehkah saya mencampur sedikit madu ke dalam bubur bayi umur 8 bulan agar rasanya manis?",11,formal
+12,"Setiap jam makan selalu jadi drama, anak sya menangis dan melepeh makanannya. Ada tips?",12,salah_ketik
+13,"Kapan saya bisa mengganti ASI dengan susu kotak dari sapi untuk anak saya?",13,formal
+14,"Apa maksudnya pemberian ASI eksklusif? Apakah bayi tidak boleh diberi apa pun selain ASI?",14,formal
+15,"Payudara saya terasa kecil dan saya takut produksi susunya kurang. Bagaimana memastikan bayi mendapat cukup?",15,kalimat_panjang
+16,"Bayi saya umur 1 minggu, idealnya disusui berapa jam sekali?",16,formal
+17,"Saya ibu bekerja. Berapa lama hasil pompaan ASI bisa disimpan di freezer dan kulkas?",17,kalimat_panjang
+18,"Anak saya sudah 2 tahun dan masih menyusu sebelum tidur. Apakah sudah waktunya berhenti?",18,kalimat_panjang
+19,"Apa yang dimaksud dengan IMD yang disarankan bidan saat persalinan nanti?",19,formal
+20,"Mohon info, vaksin apa saja yang termasuk program pemerintah untuk bayi?",20,formal
+21,"Setelah suntik DPT kemarin, paha anak saya bengkak dan badannya hangat. Apakah itu biasa?",21,kalimat_panjang
+22,"Jadwal vaksin anak saya besok, tapi dia sedang hidung meler dan batuk. Tetap berangkat atau ditunda?",22,kalimat_panjang
+23,"Karena sempat sakit, imunisasi anak saya tertunda beberapa bulan. Apakah harus mengulang dari dosis pertama?",23,kalimat_panjang
+24,"Saya ragu memvaksin anak karena banyak berita efek samping berbahaya. Seberapa aman sebenarnya?",24,kalimat_panjang
+25,"Di lengan kanan bayi saya muncul bisul kecil setelah suntik BCG, apakah perlu diobati?",25,kalimat_panjang
+26,"Kapan biasanya bayi bisa membalikkan badanya sendiri dari posisi telentang?",26,salah_ketik
+27,"At what age bayi bisa duduk sendiri tanpa disangga bantal?",27,campur_inggris
+28,"Anak saya sudah 14 bulan tapi masih merambat berpegangan sofa, kapan normalnya bisa jalan sendiri?",28,kalimat_panjang
+29,"Kosakata anak saya yang 20 bulan baru 'mama' dan 'mimi'. Apakah perkembangan bahasanya terlambat?",29,kalimat_panjang
+30,"Kegiatan sederhana apa yang bisa saya lakukan dirumah untuk melatih kemampuan bayi saya?",30,salah_ketik
+31,"Apakah tidak apa-apa membiarkan balita menonton kartun di tablet supaya tenang?",31,formal
+32,"Suhu anak saya 38 derajat sejak sore. Apa yang perlu saya lakukan di rumah?",32,kalimat_panjang
+33,"Sejak pagi anak saya buang air besar encer lima kali. Perlu diberi apa?",33,kalimat_panjang
+34,"Tali pusar bayi saya belum copot, apakah perlu ditutup kasa atau diolesi sesuatu?",34,kalimat_panjang
+35,"Mata dan wajah bayi saya terlihat agak kekuningan di hari ketiga, apakah berbahaya?",35,kalimat_panjang
+36,"Area bokong bayi saya kemerahan dan berbintik setelah memakai diaper semalaman, bagaimana merawatnya?",36,campur_inggris
+37,"Berapa lama total waktu tidur yang wajar untuk anak berumur 2 tahun dalam sehari?",37,formal
+38,"Sebenarnya GrowWithMe ini aplikasi apa dan bisa membantu saya dalam hal apa?",38,formal
+39,"Kalau aplikasi bilang anak saya severely stunted, apakah itu sudah pasti benar?",39,campur_inggris
+40,"Apa dasar perhitungan aplikasi ini ketika memberi label normal atau pendek pada anak?",40,formal
+41,"Bagaimana cara membuat kopi susu gula aren yang enak?",,luar_topik
+42,"Berapa biaya perpanjangan SIM di Jakarta tahun ini?",,luar_topik
+43,"Apa rekomendasi laptop untuk mahasiswa dengan budget lima juta?",,luar_topik
+44,"Kucing saya tidak mau makan sejak kemarin, kenapa ya?",,luar_topik_dekat
+45,"Bagaimana cara menulis surat lamaran kerja yang menarik?",,luar_topik
+46,"Tolong jelaskan perbedaan virus dan bakteri.",,luar_topik_dekat
+47,"Kapan waktu terbaik menanam padi di musim hujan?",,luar_topik
+48,"Berapa skor pertandingan sepak bola semalam?",,luar_topik
+49,"Saya sering sakit kepala saat bekerja di depan komputer, apa penyebabnya?",,luar_topik_dekat
+50,"Bagaimana cara mengurus akta kelahiran anak di dukcapil?",,luar_topik_dekat
+51,"Rekomendasi tempat wisata keluarga di Bali dong.",,luar_topik
+52,"Apa saja syarat mendaftar anak masuk SD negeri?",,luar_topik_dekat
+53,"Bagaimana cara menghitung pajak penghasilan karyawan?",,luar_topik
+54,"Obat apa yang aman untuk ibu hamil yang sedang flu?",,luar_topik_dekat
+55,"Cara membersihkan noda tinta di baju putih.",,luar_topik

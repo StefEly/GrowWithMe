@@ -1,0 +1,7 @@
+Pendekatan,Parameter terpilih,Jawab benar,Salah tolak,Tolak luar,Keseluruhan,Target,CV jawab,CV tolak,CV keseluruhan
+A. Ambang skor saja (v1),ambang=0.34,84.00%,8.00%,40.00%,76.67%,tidak,84.00%,30.00%,75.00%
+B. + skor word minimum,"ambang=0.34, word>=0.12",84.00%,8.00%,40.00%,76.67%,tidak,82.00%,30.00%,73.33%
+C. + min. 1 kata ada di kosakata FAQ,"ambang=0.34, kosakata>=1 kata",84.00%,8.00%,40.00%,76.67%,tidak,84.00%,30.00%,75.00%
+D. + cakupan kosakata FAQ minimum,"ambang=0.34, cakupan>=0.30",84.00%,8.00%,80.00%,83.33%,tidak,82.00%,70.00%,80.00%
+E. + selisih skor #1-#2 minimum,ambang=0.34,84.00%,8.00%,40.00%,76.67%,tidak,82.00%,40.00%,75.00%
+F. + skor word + cakupan kosakata,"ambang=0.34, word>=0.12, cakupan>=0.30",84.00%,8.00%,80.00%,83.33%,tidak,80.00%,70.00%,78.33%

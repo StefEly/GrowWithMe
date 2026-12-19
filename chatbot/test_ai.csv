@@ -1,0 +1,76 @@
+penulis,pertanyaan,expected_id,gaya
+AI-persona-1,Sebenarnya kondisi kayak apa sih yang disebut tengkes atau stunting itu?,1,informal
+AI-persona-4,"Untuk suapan pertama, bahan apa yang paling gampang dicerna dan gizinya bagus?",8,informal
+AI-persona-1,"Bumbu dan pemanis kayak garam, gula, atau madu aman nggak buat bayi di bawah satu tahun?",11,informal
+AI-persona-4,"Gimana cara tahu bayi saya minumnya cukup, soalnya saya nggak bisa lihat jumlahnya?",15,informal
+AI-persona-1,Vaksin wajib buat bayi dari lahir sampai setahun itu daftarnya apa aja?,20,informal
+AI-persona-4,"Anak panas sedikit setelah suntik vaksin, itu reaksi yang wajar nggak?",21,informal
+AI-persona-4,"Bekas suntikan BCG di lengan anak ada nanahnya sedikit, itu memang biasa ya?",25,informal
+AI-persona-1,Kapan ya anak biasanya sudah bisa duduk tanpa dipegangi?,27,informal
+AI-persona-4,Mainan atau aktivitas sederhana apa yang bisa bantu tumbuh kembang bayi setiap hari?,30,informal
+AI-persona-4,"Anak suhu badannya naik tapi masih mau minum, penanganan awal di rumah gimana?",32,informal
+AI-persona-1,"ASI eksklusif itu maksudnya cuma ASI doang ya, nggak boleh sufor?",14,informal
+AI-persona-4,"Baby udah mau 6 bulan, tanda siap makan apa aja?",7,informal
+AI-persona-4,Ibu hamil muda boleh minum kopi nggak ya?,,informal
+AI-persona-4,"Kucing saya susah makan, apa perlu ganti merek makanan?",,informal
+AI-persona-4,Kucing hamil perlu makanan khusus atau cukup makanan biasa?,,informal
+AI-persona-2,Jadwal kontrol untuk menimbang dan mengukur panjang anak idealnya berapa kali dalam setahun?,3,formal
+AI-persona-3,Langkah sehari-hari apa saja yang bisa kami lakukan supaya anak tidak masuk kategori pendek?,6,formal
+AI-persona-2,Sehari itu idealnya berapa porsi makan besar dan selingan buat bayi usia 8 bulan?,9,formal
+AI-persona-2,"Susu UHT kotak itu baru boleh diberikan setelah anak umur satu tahun, ya?",13,formal
+AI-persona-3,"Menurut anjuran kesehatan, anak sebaiknya tetap dapat ASI sampai umur berapa?",18,formal
+AI-persona-2,"Kalau si kecil lagi bersin dan batuk berdahak, jadwal vaksinnya sebaiknya ditunda atau tetap jalan?",22,formal
+AI-persona-2,Apakah vaksin untuk bayi benar-benar aman dan sudah teruji?,24,formal
+AI-persona-3,Biasanya bayi mulai miring-miring dan tengkurap sendiri di usia berapa bulan?,26,formal
+AI-persona-2,"Rata-rata anak mulai melangkah sendiri itu umur berapa, dan apakah harus pakai sepatu?",28,formal
+AI-persona-2,"Si kecil BAB cair beberapa kali, apa yang perlu saya kasih supaya tidak lemas?",33,formal
+AI-persona-3,Total jam tidur bayi enam bulan dan balita dua tahun itu masing-masing berapa lama?,37,formal
+AI-persona-2,Apakah ibu yang bekerja tetap dapat memberikan ASI eksklusif selama enam bulan?,14,formal
+AI-persona-2,"Tekanan darah saya sering 150/90, apakah harus minum obat setiap hari?",,formal
+AI-persona-3,Olahraga apa yang aman untuk ibu hamil trimester dua?,,formal
+AI-persona-2,"Kolesterol saya 250, apa yang harus saya ubah dari pola makan?",,formal
+AI-persona-3,"Di buku KIA ada angka minus dua dan garis warna, itu maksudnya apa ya?",4,kalimat_panjang
+AI-persona-3,"Balita saya cuma mau nasi putih dan susu, sayur selalu ditolak; kalau dipaksa malah menangis, sebaiknya bagaimana?",12,kalimat_panjang
+AI-persona-3,Proses bayi diletakkan di dada ibu langsung setelah lahir itu namanya apa dan kenapa penting?,19,kalimat_panjang
+AI-persona-3,"Kami sempat lewat dua jadwal imunisasi karena pindah kota, apakah semuanya harus dimulai lagi dari nol?",23,kalimat_panjang
+AI-persona-3,"Kalau belum banyak kosakata di usia dua tahun, itu masih termasuk normal atau perlu dievaluasi?",29,kalimat_panjang
+AI-persona-3,"Kulit bayi saya agak kuning di hari ketiga, dokternya bilang pantau saja, tapi saya tetap khawatir; apa yang perlu diperhatikan?",35,kalimat_panjang
+AI-persona-3,"Saya sering bingung waktu mengukur panjang bayi karena kepalanya bergerak terus, cara menaruh alat ukurnya bagaimana?",2,kalimat_panjang
+AI-persona-3,"Berat badan anak saya sempat naik, lalu dua bulan terakhir grafiknya mendatar padahal makan masih mau; apa yang perlu kami periksa?",5,kalimat_panjang
+AI-persona-3,"Makanan bayi saya sudah halus, tapi saya takut naik tekstur terlalu cepat; patokannya usia atau kemampuan mengunyah?",10,kalimat_panjang
+AI-persona-3,"Saya menyimpan ASI perah di kulkas dan freezer, tapi lupa mencatat tanggal perah; bagaimana cara memastikan masih layak?",17,kalimat_panjang
+AI-persona-3,"Puntung tali pusat bayi baru lahir membuat saya takut saat memandikannya, bagian itu sebaiknya dibersihkan dengan cara bagaimana?",34,kalimat_panjang
+AI-persona-3,"Ruam popok di lipatan paha anak kadang membaik lalu muncul lagi, apa yang mungkin salah dari cara kami merawatnya?",36,kalimat_panjang
+AI-persona-1,"Saya sedang hamil dan ngidam terus, tetapi takut berat badan naik berlebihan; bagaimana mengatur makannya?",,kalimat_panjang
+AI-persona-3,Kartu BPJS saya hilang dan besok ada jadwal kontrol di rumah sakit; apakah bisa langsung memakai KTP?,,kalimat_panjang
+AI-persona-3,Anjing saya baru selesai vaksin dan badannya masih agak lemas; apakah boleh langsung dimandikan sore ini?,,kalimat_panjang
+AI-persona-1,Screen time buat toddler dua tahun itu maksimal berapa jam per hari?,31,campur_inggris
+AI-persona-2,"GrowWithMe ini semacam parenting tracker ya, fiturnya include apa aja?",38,campur_inggris
+AI-persona-1,Result dari app ini valid sebagai medical diagnosis nggak?,39,campur_inggris
+AI-persona-2,How exactly does the app calculate growth status from anak's data?,40,campur_inggris
+AI-persona-1,"Baby udah ready for solids belum, patokannya usia atau milestone?",7,campur_inggris
+AI-persona-2,"Kalau pumping di kantor, ASI eksklusif masih possible nggak?",14,campur_inggris
+AI-persona-1,Cara know bayi cukup ASI gimana kalau nggak pakai botol?,15,campur_inggris
+AI-persona-2,"Toddler picky eater banget, any tips biar mau try sayur?",12,campur_inggris
+AI-persona-1,Stored breast milk di freezer tahan berapa lama?,17,campur_inggris
+AI-persona-2,"Mild fever after vaccine itu normal, right?",21,campur_inggris
+AI-persona-1,"Anak demam, apakah harus langsung kasih antipyretic?",32,campur_inggris
+AI-persona-2,Routine stimulasi buat baby 3 bulan apa aja yang recommended?,30,campur_inggris
+AI-persona-2,Resep sayur sop yang kuahnya clear dan nggak langu gimana?,,campur_inggris
+AI-persona-2,Bikin bubur ayam rumahan yang gurih tapi no MSG caranya?,,campur_inggris
+AI-persona-2,"Sambal tomat yang tahan lama disimpan di kulkas, any tips?",,campur_inggris
+AI-persona-1,cara ukur tinggi bayi pke meteran yg bner gmn ya,2,salah_ketik
+AI-persona-4,"bb ank sy gk naek 2 bln, hrs gmn?",5,salah_ketik
+AI-persona-4,porsi makan bayi umur 8 bln sehari brp kali trs selingannya apa aja?,9,salah_ketik
+AI-persona-1,tekstur mpasi 9 bln msh disaring apa udh boleh kasar?,10,salah_ketik
+AI-persona-4,susu sapi uht bole dri umur brp bln?,13,salah_ketik
+AI-persona-4,newborn minta nyusu tiap brp jam sih normalnya?,16,salah_ketik
+AI-persona-1,ank pilek ringan bole vaksin gk?,22,salah_ketik
+AI-persona-4,imunisasi telat 2 bln hrs ngulang dri awal gk?,23,salah_ketik
+AI-persona-4,bayi tengkurap sendiri umur brp bln?,26,salah_ketik
+AI-persona-1,rawat tali pusat bayi pke alkohol boleh gk?,34,salah_ketik
+AI-persona-4,imunisasi dasar bayi ap aja ya yg wajib?,20,salah_ketik
+AI-persona-1,batas liat layar hp buat ank 2 thn brp jam sih?,31,salah_ketik
+AI-persona-4,cara daftar bpjs bayi baru lahir gmna ya?,,salah_ketik
+AI-persona-1,surat domisili di kelurahan diperpanjang gmn prosedurnya?,,salah_ketik
+AI-persona-4,"sakit kepala sebelah kambuh kl kurang tidur, apa yg hrs dilakuin?",,salah_ketik

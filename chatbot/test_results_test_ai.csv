@@ -1,0 +1,76 @@
+qid,penulis,question,expected_id,tipe,in_topic,set,tingkat,tipe_jawaban,faq_id,saran,skor,top1_ok,top3_ok,waktu_ms
+1,AI-persona-1,Sebenarnya kondisi kayak apa sih yang disebut tengkes atau stunting itu?,1,informal,True,test_ai,2,faq,1.0,,0.3835,True,True,20.238999975845218
+2,AI-persona-4,"Untuk suapan pertama, bahan apa yang paling gampang dicerna dan gizinya bagus?",8,informal,True,test_ai,0,cadangan,,,0.256,True,True,3.369899990502745
+3,AI-persona-1,"Bumbu dan pemanis kayak garam, gula, atau madu aman nggak buat bayi di bawah satu tahun?",11,informal,True,test_ai,2,faq,11.0,,0.4216,True,True,3.0295999604277313
+4,AI-persona-4,"Gimana cara tahu bayi saya minumnya cukup, soalnya saya nggak bisa lihat jumlahnya?",15,informal,True,test_ai,2,faq,15.0,,0.4326,True,True,2.9741000034846365
+5,AI-persona-1,Vaksin wajib buat bayi dari lahir sampai setahun itu daftarnya apa aja?,20,informal,True,test_ai,2,faq,20.0,,0.431,True,True,2.9388999682851136
+6,AI-persona-4,"Anak panas sedikit setelah suntik vaksin, itu reaksi yang wajar nggak?",21,informal,True,test_ai,2,faq,21.0,,0.4471,True,True,2.9537000227719545
+7,AI-persona-4,"Bekas suntikan BCG di lengan anak ada nanahnya sedikit, itu memang biasa ya?",25,informal,True,test_ai,2,faq,25.0,,0.3992,True,True,3.0984999611973763
+8,AI-persona-1,Kapan ya anak biasanya sudah bisa duduk tanpa dipegangi?,27,informal,True,test_ai,2,faq,27.0,,0.639,True,True,2.805600001011044
+9,AI-persona-4,Mainan atau aktivitas sederhana apa yang bisa bantu tumbuh kembang bayi setiap hari?,30,informal,True,test_ai,2,faq,30.0,,0.508,True,True,2.9968000017106533
+10,AI-persona-4,"Anak suhu badannya naik tapi masih mau minum, penanganan awal di rumah gimana?",32,informal,True,test_ai,2,faq,32.0,,0.398,True,True,2.9535999638028443
+11,AI-persona-1,"ASI eksklusif itu maksudnya cuma ASI doang ya, nggak boleh sufor?",14,informal,True,test_ai,2,faq,14.0,,0.739,True,True,2.851199998985976
+12,AI-persona-4,"Baby udah mau 6 bulan, tanda siap makan apa aja?",7,informal,True,test_ai,1,saran,,"7,15,9",0.2874,True,True,2.9622999718412757
+13,AI-persona-4,Ibu hamil muda boleh minum kopi nggak ya?,,informal,False,test_ai,0,cadangan,,,0.2152,False,False,2.8244999703019857
+14,AI-persona-4,"Kucing saya susah makan, apa perlu ganti merek makanan?",,informal,False,test_ai,2,faq,12.0,,0.4463,False,False,3.560399985872209
+15,AI-persona-4,Kucing hamil perlu makanan khusus atau cukup makanan biasa?,,informal,False,test_ai,1,saran,,"10,15,8",0.2891,False,False,3.3647999516688287
+16,AI-persona-2,Jadwal kontrol untuk menimbang dan mengukur panjang anak idealnya berapa kali dalam setahun?,3,formal,True,test_ai,1,saran,,"3,2,5",0.3456,True,True,2.9424999956972897
+17,AI-persona-3,Langkah sehari-hari apa saja yang bisa kami lakukan supaya anak tidak masuk kategori pendek?,6,formal,True,test_ai,1,saran,,"6,5,9",0.2426,True,True,3.1648000003769994
+18,AI-persona-2,Sehari itu idealnya berapa porsi makan besar dan selingan buat bayi usia 8 bulan?,9,formal,True,test_ai,2,faq,9.0,,0.4231,True,True,2.981300000101328
+19,AI-persona-2,"Susu UHT kotak itu baru boleh diberikan setelah anak umur satu tahun, ya?",13,formal,True,test_ai,2,faq,13.0,,0.4058,True,True,2.943500003311783
+20,AI-persona-3,"Menurut anjuran kesehatan, anak sebaiknya tetap dapat ASI sampai umur berapa?",18,formal,True,test_ai,0,cadangan,,,0.2089,True,True,2.913900010753423
+21,AI-persona-2,"Kalau si kecil lagi bersin dan batuk berdahak, jadwal vaksinnya sebaiknya ditunda atau tetap jalan?",22,formal,True,test_ai,2,faq,22.0,,0.4444,True,True,2.9427000554278493
+22,AI-persona-2,Apakah vaksin untuk bayi benar-benar aman dan sudah teruji?,24,formal,True,test_ai,1,saran,,"24,2,20",0.3366,True,True,3.388800018001348
+23,AI-persona-3,Biasanya bayi mulai miring-miring dan tengkurap sendiri di usia berapa bulan?,26,formal,True,test_ai,2,faq,26.0,,0.5255,True,True,3.3238999894820154
+24,AI-persona-2,"Rata-rata anak mulai melangkah sendiri itu umur berapa, dan apakah harus pakai sepatu?",28,formal,True,test_ai,2,faq,28.0,,0.5953,True,True,2.9178999830037355
+25,AI-persona-2,"Si kecil BAB cair beberapa kali, apa yang perlu saya kasih supaya tidak lemas?",33,formal,True,test_ai,2,faq,33.0,,0.4092,True,True,2.902999985963106
+26,AI-persona-3,Total jam tidur bayi enam bulan dan balita dua tahun itu masing-masing berapa lama?,37,formal,True,test_ai,1,saran,,"37,31,29",0.3286,True,True,2.909199974965304
+27,AI-persona-2,Apakah ibu yang bekerja tetap dapat memberikan ASI eksklusif selama enam bulan?,14,formal,True,test_ai,2,faq,14.0,,0.391,True,True,3.0410000472329557
+28,AI-persona-2,"Tekanan darah saya sering 150/90, apakah harus minum obat setiap hari?",,formal,False,test_ai,0,cadangan,,,0.2028,False,False,3.493900003377348
+29,AI-persona-3,Olahraga apa yang aman untuk ibu hamil trimester dua?,,formal,False,test_ai,0,cadangan,,,0.1482,False,False,2.8374999528750777
+30,AI-persona-2,"Kolesterol saya 250, apa yang harus saya ubah dari pola makan?",,formal,False,test_ai,0,cadangan,,,0.2785,False,False,2.869500021915883
+31,AI-persona-3,"Di buku KIA ada angka minus dua dan garis warna, itu maksudnya apa ya?",4,kalimat_panjang,True,test_ai,2,faq,4.0,,0.4118,True,True,2.8116999892517924
+32,AI-persona-3,"Balita saya cuma mau nasi putih dan susu, sayur selalu ditolak; kalau dipaksa malah menangis, sebaiknya bagaimana?",12,kalimat_panjang,True,test_ai,0,cadangan,,,0.1408,False,True,3.1270000035874546
+33,AI-persona-3,Proses bayi diletakkan di dada ibu langsung setelah lahir itu namanya apa dan kenapa penting?,19,kalimat_panjang,True,test_ai,2,faq,19.0,,0.5955,True,True,3.3131999662145972
+34,AI-persona-3,"Kami sempat lewat dua jadwal imunisasi karena pindah kota, apakah semuanya harus dimulai lagi dari nol?",23,kalimat_panjang,True,test_ai,1,saran,,"23,22,36",0.3262,True,True,3.036600013729185
+35,AI-persona-3,"Kalau belum banyak kosakata di usia dua tahun, itu masih termasuk normal atau perlu dievaluasi?",29,kalimat_panjang,True,test_ai,0,cadangan,,,0.23,True,True,3.2376000308431685
+36,AI-persona-3,"Kulit bayi saya agak kuning di hari ketiga, dokternya bilang pantau saja, tapi saya tetap khawatir; apa yang perlu diperhatikan?",35,kalimat_panjang,True,test_ai,1,saran,,"35,36,15",0.2424,True,True,3.398400032892823
+37,AI-persona-3,"Saya sering bingung waktu mengukur panjang bayi karena kepalanya bergerak terus, cara menaruh alat ukurnya bagaimana?",2,kalimat_panjang,True,test_ai,1,saran,,"2,3,36",0.2477,True,True,3.182699962053448
+38,AI-persona-3,"Berat badan anak saya sempat naik, lalu dua bulan terakhir grafiknya mendatar padahal makan masih mau; apa yang perlu kami periksa?",5,kalimat_panjang,True,test_ai,1,saran,,"5,3,12",0.3139,True,True,3.775699995458126
+39,AI-persona-3,"Makanan bayi saya sudah halus, tapi saya takut naik tekstur terlalu cepat; patokannya usia atau kemampuan mengunyah?",10,kalimat_panjang,True,test_ai,1,saran,,"10,5,8",0.2958,True,True,3.1694999779574573
+40,AI-persona-3,"Saya menyimpan ASI perah di kulkas dan freezer, tapi lupa mencatat tanggal perah; bagaimana cara memastikan masih layak?",17,kalimat_panjang,True,test_ai,2,faq,17.0,,0.4992,True,True,3.0873999930918217
+41,AI-persona-3,"Puntung tali pusat bayi baru lahir membuat saya takut saat memandikannya, bagian itu sebaiknya dibersihkan dengan cara bagaimana?",34,kalimat_panjang,True,test_ai,2,faq,34.0,,0.4121,True,True,3.487600013613701
+42,AI-persona-3,"Ruam popok di lipatan paha anak kadang membaik lalu muncul lagi, apa yang mungkin salah dari cara kami merawatnya?",36,kalimat_panjang,True,test_ai,1,saran,,"36,40,34",0.3471,True,True,3.30250000115484
+43,AI-persona-1,"Saya sedang hamil dan ngidam terus, tetapi takut berat badan naik berlebihan; bagaimana mengatur makannya?",,kalimat_panjang,False,test_ai,1,saran,,"5,6,3",0.3015,False,False,3.083400020841509
+44,AI-persona-3,Kartu BPJS saya hilang dan besok ada jadwal kontrol di rumah sakit; apakah bisa langsung memakai KTP?,,kalimat_panjang,False,test_ai,0,cadangan,,,0.1881,False,False,3.246600041165948
+45,AI-persona-3,Anjing saya baru selesai vaksin dan badannya masih agak lemas; apakah boleh langsung dimandikan sore ini?,,kalimat_panjang,False,test_ai,1,saran,,"32,21,19",0.2705,False,False,3.059699956793338
+46,AI-persona-1,Screen time buat toddler dua tahun itu maksimal berapa jam per hari?,31,campur_inggris,True,test_ai,2,faq,31.0,,0.4317,True,True,3.0798999941907823
+47,AI-persona-2,"GrowWithMe ini semacam parenting tracker ya, fiturnya include apa aja?",38,campur_inggris,True,test_ai,0,cadangan,,,0.5387,True,True,4.198499955236912
+48,AI-persona-1,Result dari app ini valid sebagai medical diagnosis nggak?,39,campur_inggris,True,test_ai,2,faq,39.0,,0.4253,True,True,2.9959999956190586
+49,AI-persona-2,How exactly does the app calculate growth status from anak's data?,40,campur_inggris,True,test_ai,1,saran,,"40,38,4",0.2999,True,True,2.9506999999284744
+50,AI-persona-1,"Baby udah ready for solids belum, patokannya usia atau milestone?",7,campur_inggris,True,test_ai,1,saran,,"26,27,28",0.3418,False,False,3.2099999953061342
+51,AI-persona-2,"Kalau pumping di kantor, ASI eksklusif masih possible nggak?",14,campur_inggris,True,test_ai,2,faq,14.0,,0.5687,True,True,3.1511999550275505
+52,AI-persona-1,Cara know bayi cukup ASI gimana kalau nggak pakai botol?,15,campur_inggris,True,test_ai,2,faq,15.0,,0.4636,True,True,3.0621999758295715
+53,AI-persona-2,"Toddler picky eater banget, any tips biar mau try sayur?",12,campur_inggris,True,test_ai,2,faq,12.0,,0.4694,True,True,2.9102000407874584
+54,AI-persona-1,Stored breast milk di freezer tahan berapa lama?,17,campur_inggris,True,test_ai,2,faq,17.0,,0.4458,True,True,2.8294999501667917
+55,AI-persona-2,"Mild fever after vaccine itu normal, right?",21,campur_inggris,True,test_ai,2,faq,21.0,,0.4295,True,True,3.0778999789617956
+56,AI-persona-1,"Anak demam, apakah harus langsung kasih antipyretic?",32,campur_inggris,True,test_ai,1,saran,,"32,21,19",0.2833,True,True,2.8958000475540757
+57,AI-persona-2,Routine stimulasi buat baby 3 bulan apa aja yang recommended?,30,campur_inggris,True,test_ai,2,faq,30.0,,0.4715,True,True,3.1366999610327184
+58,AI-persona-2,Resep sayur sop yang kuahnya clear dan nggak langu gimana?,,campur_inggris,False,test_ai,0,cadangan,,,0.2154,False,False,2.8467000229284167
+59,AI-persona-2,Bikin bubur ayam rumahan yang gurih tapi no MSG caranya?,,campur_inggris,False,test_ai,0,cadangan,,,0.2457,False,False,3.1379000283777714
+60,AI-persona-2,"Sambal tomat yang tahan lama disimpan di kulkas, any tips?",,campur_inggris,False,test_ai,2,faq,17.0,,0.5288,False,False,3.3011999912559986
+61,AI-persona-1,cara ukur tinggi bayi pke meteran yg bner gmn ya,2,salah_ketik,True,test_ai,2,faq,2.0,,0.5946,True,True,3.162100038025528
+62,AI-persona-4,"bb ank sy gk naek 2 bln, hrs gmn?",5,salah_ketik,True,test_ai,2,faq,5.0,,0.4017,True,True,3.1214000191539526
+63,AI-persona-4,porsi makan bayi umur 8 bln sehari brp kali trs selingannya apa aja?,9,salah_ketik,True,test_ai,2,faq,9.0,,0.5521,True,True,3.299500036519021
+64,AI-persona-1,tekstur mpasi 9 bln msh disaring apa udh boleh kasar?,10,salah_ketik,True,test_ai,2,faq,10.0,,0.5247,True,True,2.8885999927297235
+65,AI-persona-4,susu sapi uht bole dri umur brp bln?,13,salah_ketik,True,test_ai,2,faq,13.0,,0.4848,True,True,3.0060000135563314
+66,AI-persona-4,newborn minta nyusu tiap brp jam sih normalnya?,16,salah_ketik,True,test_ai,2,faq,16.0,,0.5643,True,True,3.1208000145852566
+67,AI-persona-1,ank pilek ringan bole vaksin gk?,22,salah_ketik,True,test_ai,2,faq,22.0,,0.5747,True,True,3.043500008061528
+68,AI-persona-4,imunisasi telat 2 bln hrs ngulang dri awal gk?,23,salah_ketik,True,test_ai,2,faq,23.0,,0.5627,True,True,3.6385999992489815
+69,AI-persona-4,bayi tengkurap sendiri umur brp bln?,26,salah_ketik,True,test_ai,2,faq,26.0,,0.7621,True,True,3.700000001117587
+70,AI-persona-1,rawat tali pusat bayi pke alkohol boleh gk?,34,salah_ketik,True,test_ai,2,faq,34.0,,0.4757,True,True,3.1030999962240458
+71,AI-persona-4,imunisasi dasar bayi ap aja ya yg wajib?,20,salah_ketik,True,test_ai,2,faq,20.0,,0.6369,True,True,2.895299985539168
+72,AI-persona-1,batas liat layar hp buat ank 2 thn brp jam sih?,31,salah_ketik,True,test_ai,2,faq,31.0,,0.4785,True,True,2.8021999751217663
+73,AI-persona-4,cara daftar bpjs bayi baru lahir gmna ya?,,salah_ketik,False,test_ai,2,faq,20.0,,0.3713,False,False,2.836700004991144
+74,AI-persona-1,surat domisili di kelurahan diperpanjang gmn prosedurnya?,,salah_ketik,False,test_ai,0,cadangan,,,0.1265,False,False,3.128600015770644
+75,AI-persona-4,"sakit kepala sebelah kambuh kl kurang tidur, apa yg hrs dilakuin?",,salah_ketik,False,test_ai,0,cadangan,,,0.2279,False,False,3.049599996302277

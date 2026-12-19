@@ -1,0 +1,61 @@
+eval_id,question,expected_id,tipe
+1,stunting itu sbnrnya apa sih?,1,informal
+2,cara yg bener ngukur panjang bayi gmn,2,informal
+3,bayi umur 1 thn diukurnya tiduran atau berdiri?,2,parafrase
+4,berapa sering ke posyandu buat timbang anak,3,informal
+5,z skor -2.5 artinya apa ya,4,informal
+6,hasil zscore anak saya minus 3 maksudnya gimana,4,informal
+7,bb anakku gak naik2 udah 2 bulan,5,informal
+8,gmn caranya biar anak gak stunting,6,informal
+9,bayi 5 bulan udah boleh makan belum,7,parafrase
+10,kapan sih waktu yg pas buat mulai kasih makan bayi,7,informal
+11,makanan pertama bayi sebaiknya apa,8,parafrase
+12,menu mpasi bayi enam bulan yg sehat,8,informal
+13,sehari bayi 7 bulan makan brp kali,9,informal
+14,kapan bayi boleh makan nasi biasa kayak orang dewasa,10,parafrase
+15,bubur bayi umur 9 bulan masih harus diblender?,10,parafrase
+16,bayi 10 bulan boleh dikasih madu ga,11,informal
+17,anak ku gtm parah gimana ya,12,informal
+18,balita gak mau makan sama sekali,12,informal
+19,anak 9 bulan boleh susu sapi?,13,parafrase
+20,asi esklusif itu apa,14,salah_ketik
+21,bayi 3 bln blh dikasih air putih?,14,informal
+22,gimana tau asi saya cukup atau kurang,15,informal
+23,bayi baru lahir nyusu brp kali sehari,16,informal
+24,asi perah bisa tahan brp lama di freezer,17,informal
+25,umur berapa anak berhenti nyusu,18,parafrase
+26,apa manfaat bayi skin to skin dgn ibu setelah lahir,19,parafrase
+27,vaksin apa aja yg wajib untuk bayi,20,informal
+28,imunisasi dasar lengkap itu apa saja,20,parafrase
+29,habis imunisasi anak saya panas wajar ga?,21,informal
+30,paha bayi bengkak setelah disuntik vaksin,21,parafrase
+31,anak lagi pilek boleh disuntik imunisasi?,22,parafrase
+32,jadwal vaksin anak kelewat 2 bulan harus ulang?,23,informal
+33,apakah vaksin bikin autis,24,parafrase
+34,bekas bcg anak saya bernanah normal kah,25,informal
+35,bayi umur brp bisa tengkurep,26,salah_ketik
+36,kapan bayi bisa duduk tanpa dibantu,27,parafrase
+37,anak 16 bulan blm bisa jalan normal ga,28,informal
+38,umur berapa anak mulai ngomong,29,informal
+39,anak 2 thn baru bisa 3 kata telat bicara?,29,informal
+40,permainan apa yg bagus buat perkembangan bayi,30,informal
+41,bayi boleh nonton tv gak,31,informal
+42,anak panas tinggi harus gimana,32,informal
+43,balita mencret terus obatnya apa,33,informal
+44,pusar bayi boleh dikasih alkohol ga,34,informal
+45,kulit bayi saya kekuningan normal gak,35,informal
+46,selangkangan bayi iritasi kemerahan perlu dioles apa,36,parafrase
+47,wajarnya bayi 4 bulanan terlelap total sehari semalam berapa jam,37,parafrase
+48,aplikasi growwithme ini fungsinya apa,38,informal
+49,apakah aplikasi ini bisa gantiin dokter,39,informal
+50,aplikasi ini ngitung stunting pake apa,40,informal
+51,resep rendang daging sapi yang empuk,,luar_topik
+52,cara ganti oli motor sendiri,,luar_topik
+53,berapa harga emas hari ini,,luar_topik
+54,siapa presiden pertama indonesia,,luar_topik
+55,cara install python di windows,,luar_topik
+56,rekomendasi film horor terbaru,,luar_topik
+57,jadwal kereta jakarta bandung,,luar_topik
+58,tips diet menurunkan berat badan untuk ibu,,luar_topik
+59,cara merawat tanaman cabai agar berbuah,,luar_topik
+60,berapa lama waktu tidur yang ideal untuk orang dewasa,,luar_topik

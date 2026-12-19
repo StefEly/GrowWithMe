@@ -1,0 +1,7 @@
+Konfigurasi,Parameter,Syarat,jawab_langsung_benar,benar_di_saran,terbantu,salah_jawab_langsung,tolak_luar_topik,luar_topik_dijawab,val,val2
+"v2 (arsip, aturan v2)","ambang 0,34 + cakupan 0,30",-,0.6444444444444445,0.0,0.6444444444444445,0.2,0.88,0.12,0.84,0.4
+v3 tanpa sinonim,"w_jawaban=0.4, cakupan>=0.3, rendah<0.21, tinggi>=0.32",ya,0.4888888888888889,0.3888888888888889,0.8777777777777778,0.03333333333333333,0.8,0.0,0.64,0.3
+v3 tanpa variasi tambahan (3 variasi),"w_jawaban=0.4, cakupan>=0.3, rendah<0.23, tinggi>=0.32",ya,0.7,0.14444444444444443,0.8444444444444443,0.044444444444444446,0.8,0.0,0.82,0.55
+v3 tanpa indeks jawaban,"w_jawaban=0.0, cakupan>=0.5, rendah<0.30, tinggi>=0.44",ya,0.5888888888888889,0.2777777777777778,0.8666666666666667,0.044444444444444446,0.8,0.04,0.78,0.35
+"v3 lengkap, 2 tingkat (tanpa saran)","w_jawaban=0.3, cakupan>=0.3, rendah<0.35, tinggi>=0.35",ya,0.6666666666666666,0.0,0.6666666666666666,0.03333333333333333,0.96,0.04,0.82,0.475
+v3 lengkap,"w_jawaban=0.3, cakupan>=0.3, rendah<0.24, tinggi>=0.35",ya,0.6666666666666666,0.2222222222222222,0.8888888888888888,0.03333333333333333,0.8,0.04,0.82,0.475

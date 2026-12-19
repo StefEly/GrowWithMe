@@ -1,0 +1,33 @@
+# Python dan alat bantu
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.claude/
+.vscode/
+
+# Rahasia dan data pribadi anak
+.streamlit/secrets.toml
+data/profil.json
+data/profil.tmp
+data/profil.rusak-*.json
+
+# Dataset mentah, termasuk microdata DHS yang tidak boleh disebarkan
+Dataset/
+*.DTA
+*.dta
+
+# Notebook: hanya tiga file model yang dibutuhkan aplikasi
+Notebook/*
+!Notebook/model_rf_who_ha.joblib
+!Notebook/who_lhfa_0_5_lms_backend.csv
+!Notebook/model_metadata.json
+
+# File sementara dan log
+*.tmp
+*.log
+
+# File sistem operasi
+Thumbs.db
+desktop.ini
+.DS_Store

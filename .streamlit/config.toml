@@ -1,0 +1,20 @@
+[theme]
+base = "light"
+primaryColor = "#2F6B45"  # cukup gelap untuk teks putih (kontras 6:1)
+backgroundColor = "#FBF7EF"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#2F3B33"
+# File font Nunito dimuat di assets/style.css; tanpa internet, dipakai sans-serif bawaan.
+font = "Nunito, sans-serif"
+
+[client]
+# Sembunyikan tombol Deploy dan menu pengembang
+toolbarMode = "minimal"
+
+[server]
+# "address" sengaja tidak diisi, supaya pengaturan server Streamlit Community Cloud tidak terganggu.
+# Dalam mode lokal, permintaan dari luar komputer ini ditolak oleh core/storage.py.
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false

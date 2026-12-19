@@ -1,0 +1,33 @@
+{
+  "file": "test_ai.csv",
+  "sha256": "1002bb2ac37d8fa8c5aa6c516b2237943d7124c4fbf759ecd98cfa84fd603d3b",
+  "dipaksa_ulang": false,
+  "dijalankan_pada": "2026-12-18T22:19:26",
+  "parameter": {
+    "answer_weight": 0.3,
+    "min_vocab_coverage": 0.3,
+    "threshold_low": 0.24,
+    "threshold_high": 0.35
+  },
+  "hasil": {
+    "jawab_langsung_benar": 0.6833333333333333,
+    "benar_di_saran": 0.21666666666666667,
+    "salah_jawab_langsung": 0.0,
+    "saran_tanpa_jawaban_benar": 0.016666666666666666,
+    "dalam_topik_ditolak": 0.08333333333333333,
+    "tolak_luar_topik": 0.6,
+    "luar_topik_ke_saran": 0.2,
+    "luar_topik_dijawab": 0.2,
+    "darurat": 0.0,
+    "terbantu": 0.9,
+    "pct_tinggi": 0.5866666666666667,
+    "pct_tinggi_dalam": 0.6833333333333333,
+    "pct_tinggi_luar": 0.2,
+    "pct_sedang": 0.22666666666666666,
+    "pct_sedang_dalam": 0.23333333333333334,
+    "pct_sedang_luar": 0.2,
+    "pct_rendah": 0.18666666666666668,
+    "pct_rendah_dalam": 0.08333333333333333,
+    "pct_rendah_luar": 0.6
+  }
+}

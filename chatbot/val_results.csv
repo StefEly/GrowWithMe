@@ -1,0 +1,116 @@
+qid,question,expected_id,tipe,in_topic,set,tier,top1,score,top1_ok,top3_ok,top3_ids,tingkat
+1,stunting itu sbnrnya apa sih?,1,informal,True,val,2,1,0.694,True,True,"1,6,40",tinggi
+2,cara yg bener ngukur panjang bayi gmn,2,informal,True,val,2,2,0.357,True,True,"2,17,24",tinggi
+3,bayi umur 1 thn diukurnya tiduran atau berdiri?,2,parafrase,True,val,1,2,0.315,True,True,"2,11,13",sedang
+4,berapa sering ke posyandu buat timbang anak,3,informal,True,val,2,3,0.383,True,True,"3,5,22",tinggi
+5,z skor -2.5 artinya apa ya,4,informal,True,val,2,4,0.657,True,True,"4,18,26",tinggi
+6,hasil zscore anak saya minus 3 maksudnya gimana,4,informal,True,val,2,4,0.393,True,True,"4,39,13",tinggi
+7,bb anakku gak naik2 udah 2 bulan,5,informal,True,val,2,5,0.637,True,True,"5,3,12",tinggi
+8,gmn caranya biar anak gak stunting,6,informal,True,val,2,6,0.424,True,True,"6,1,39",tinggi
+9,bayi 5 bulan udah boleh makan belum,7,parafrase,True,val,1,27,0.34,False,False,"27,26,9",sedang
+10,kapan sih waktu yg pas buat mulai kasih makan bayi,7,informal,True,val,2,18,0.372,False,True,"18,7,9",tinggi
+11,makanan pertama bayi sebaiknya apa,8,parafrase,True,val,1,8,0.349,True,True,"8,7,9",sedang
+12,menu mpasi bayi enam bulan yg sehat,8,informal,True,val,2,8,0.381,True,True,"8,9,7",tinggi
+13,sehari bayi 7 bulan makan brp kali,9,informal,True,val,2,9,0.555,True,True,"9,37,7",tinggi
+14,kapan bayi boleh makan nasi biasa kayak orang dewasa,10,parafrase,True,val,0,9,0.235,False,True,"9,7,10",rendah
+15,bubur bayi umur 9 bulan masih harus diblender?,10,parafrase,True,val,1,27,0.35,False,True,"27,10,11",sedang
+16,bayi 10 bulan boleh dikasih madu ga,11,informal,True,val,2,11,0.351,True,True,"11,33,34",tinggi
+17,anak ku gtm parah gimana ya,12,informal,True,val,2,12,0.532,True,True,"12,5,13",tinggi
+18,balita gak mau makan sama sekali,12,informal,True,val,2,12,0.536,True,True,"12,3,1",tinggi
+19,anak 9 bulan boleh susu sapi?,13,parafrase,True,val,2,13,0.47,True,True,"13,27,28",tinggi
+20,asi esklusif itu apa,14,salah_ketik,True,val,2,14,0.507,True,True,"14,15,17",tinggi
+21,bayi 3 bln blh dikasih air putih?,14,informal,True,val,2,14,0.376,True,True,"14,33,34",tinggi
+22,gimana tau asi saya cukup atau kurang,15,informal,True,val,2,15,0.427,True,True,"15,37,14",tinggi
+23,bayi baru lahir nyusu brp kali sehari,16,informal,True,val,2,16,0.6,True,True,"16,9,35",tinggi
+24,asi perah bisa tahan brp lama di freezer,17,informal,True,val,2,17,0.558,True,True,"17,37,31",tinggi
+25,umur berapa anak berhenti nyusu,18,parafrase,True,val,2,18,0.764,True,True,"18,31,33",tinggi
+26,apa manfaat bayi skin to skin dgn ibu setelah lahir,19,parafrase,True,val,2,19,0.481,True,True,"19,21,25",tinggi
+27,vaksin apa aja yg wajib untuk bayi,20,informal,True,val,2,20,0.614,True,True,"20,24,23",tinggi
+28,imunisasi dasar lengkap itu apa saja,20,parafrase,True,val,2,20,0.613,True,True,"20,24,23",tinggi
+29,habis imunisasi anak saya panas wajar ga?,21,informal,True,val,2,21,0.456,True,True,"21,24,22",tinggi
+30,paha bayi bengkak setelah disuntik vaksin,21,parafrase,True,val,2,21,0.516,True,True,"21,25,24",tinggi
+31,anak lagi pilek boleh disuntik imunisasi?,22,parafrase,True,val,2,22,0.438,True,True,"22,21,24",tinggi
+32,jadwal vaksin anak kelewat 2 bulan harus ulang?,23,informal,True,val,2,23,0.586,True,True,"23,3,22",tinggi
+33,apakah vaksin bikin autis,24,parafrase,True,val,2,24,0.503,True,True,"24,23,20",tinggi
+34,bekas bcg anak saya bernanah normal kah,25,informal,True,val,2,25,0.669,True,True,"25,21,35",tinggi
+35,bayi umur brp bisa tengkurep,26,salah_ketik,True,val,2,26,0.817,True,True,"26,15,35",tinggi
+36,kapan bayi bisa duduk tanpa dibantu,27,parafrase,True,val,2,27,0.526,True,True,"27,7,35",tinggi
+37,anak 16 bulan blm bisa jalan normal ga,28,informal,True,val,2,28,0.663,True,True,"28,29,26",tinggi
+38,umur berapa anak mulai ngomong,29,informal,True,val,2,29,0.782,True,True,"29,28,7",tinggi
+39,anak 2 thn baru bisa 3 kata telat bicara?,29,informal,True,val,2,29,0.456,True,True,"29,23,31",tinggi
+40,permainan apa yg bagus buat perkembangan bayi,30,informal,True,val,2,30,0.585,True,True,"30,29,7",tinggi
+41,bayi boleh nonton tv gak,31,informal,True,val,2,31,0.722,True,True,"31,35,24",tinggi
+42,anak panas tinggi harus gimana,32,informal,True,val,2,32,0.354,True,True,"32,21,2",tinggi
+43,balita mencret terus obatnya apa,33,informal,True,val,2,33,0.433,True,True,"33,32,31",tinggi
+44,pusar bayi boleh dikasih alkohol ga,34,informal,True,val,2,34,0.628,True,True,"34,11,33",tinggi
+45,kulit bayi saya kekuningan normal gak,35,informal,True,val,2,35,0.573,True,True,"35,36,29",tinggi
+46,selangkangan bayi iritasi kemerahan perlu dioles apa,36,parafrase,True,val,0,26,0.153,False,False,"26,35,27",rendah
+47,wajarnya bayi 4 bulanan terlelap total sehari semalam berapa jam,37,parafrase,True,val,2,37,0.362,True,True,"37,9,26",tinggi
+48,aplikasi growwithme ini fungsinya apa,38,informal,True,val,2,38,0.666,True,True,"38,39,40",tinggi
+49,apakah aplikasi ini bisa gantiin dokter,39,informal,True,val,2,38,0.485,False,True,"38,39,35",tinggi
+50,aplikasi ini ngitung stunting pake apa,40,informal,True,val,2,1,0.381,False,True,"1,38,40",tinggi
+51,resep rendang daging sapi yang empuk,,luar_topik,False,val,0,13,0.083,False,False,"13,22,8",rendah
+52,cara ganti oli motor sendiri,,luar_topik,False,val,0,27,0.361,False,False,"27,28,26",rendah
+53,berapa harga emas hari ini,,luar_topik,False,val,0,9,0.216,False,False,"9,17,35",rendah
+54,siapa presiden pertama indonesia,,luar_topik,False,val,1,20,0.3,False,False,"20,8,32",sedang
+55,cara install python di windows,,luar_topik,False,val,0,20,0.058,False,False,"20,1,4",rendah
+56,rekomendasi film horor terbaru,,luar_topik,False,val,0,37,0.166,False,False,"37,7,20",rendah
+57,jadwal kereta jakarta bandung,,luar_topik,False,val,0,3,0.311,False,False,"3,23,16",rendah
+58,tips diet menurunkan berat badan untuk ibu,,luar_topik,False,val,1,32,0.322,False,False,"32,5,3",sedang
+59,cara merawat tanaman cabai agar berbuah,,luar_topik,False,val,0,34,0.331,False,False,"34,36,31",rendah
+60,berapa lama waktu tidur yang ideal untuk orang dewasa,,luar_topik,False,val,1,37,0.281,False,False,"37,18,31",sedang
+1,"Halo, tetangga bilang anak saya kemungkinan stunting karena badannya kecil. Sebenarnya stunting itu kondisi seperti apa ya?",1,kalimat_panjang,True,val2,2,1,0.351,True,True,"1,6,32",tinggi
+2,"Saya mau mengukur tinggi si kecil sendiri pakai meteran jahit di rumah, posisinya yang benar bagaimana?",2,kalimat_panjang,True,val2,2,2,0.432,True,True,"2,28,27",tinggi
+3,"Apakah balita wajib dibawa timbang tiap bulan, atau cukup beberapa bulan sekali saja?",3,formal,True,val2,1,3,0.323,True,True,"3,5,15",sedang
+4,"Di grafik tertulis -2,3 SD untuk tinggi badan. Itu artinya bagaimana dan apakah mengkhawatirkan?",4,kalimat_panjang,True,val2,1,4,0.254,True,True,"4,2,40",sedang
+5,"Sudah tiga kali ke posyandu timbangan anak saya tetap di angka yang sama, apa yang sebaiknya saya lakukan?",5,kalimat_panjang,True,val2,1,22,0.268,False,True,"22,3,5",sedang
+6,Langkah apa saja yang bisa dilakukan sejak hamil spaya anak nanti tidak pendek?,6,salah_ketik,True,val2,1,6,0.293,True,True,"6,5,19",sedang
+7,Mertua menyuruh bayi saya yang baru 4 bulan diberi pisang kerok. Sebenarnya kapan waktu yang tepat untuk mulai makan?,7,kalimat_panjang,True,val2,1,7,0.306,True,True,"7,26,9",sedang
+8,"Untuk suapan pertama si kecil, bahan makanan apa yang paling dianjurkan?",8,formal,True,val2,2,8,0.358,True,True,"8,9,18",tinggi
+9,"In a day, anak 10 bulan idealnya dikasih makan berapa kali ya? Plus snack-nya juga.",9,campur_inggris,True,val2,1,9,0.278,True,True,"9,33,13",sedang
+10,"Bayi saya umur 7 bulan masih makan bubur yang halus sekali, kapan sebaiknya mulai ditingkatkan kekentalannya?",10,kalimat_panjang,True,val2,1,7,0.264,False,True,"7,10,9",sedang
+11,Bolehkah saya mencampur sedikit madu ke dalam bubur bayi umur 8 bulan agar rasanya manis?,11,formal,True,val2,1,9,0.266,False,True,"9,11,7",sedang
+12,"Setiap jam makan selalu jadi drama, anak sya menangis dan melepeh makanannya. Ada tips?",12,salah_ketik,True,val2,1,12,0.329,True,True,"12,10,7",sedang
+13,Kapan saya bisa mengganti ASI dengan susu kotak dari sapi untuk anak saya?,13,formal,True,val2,2,13,0.489,True,True,"13,14,18",tinggi
+14,Apa maksudnya pemberian ASI eksklusif? Apakah bayi tidak boleh diberi apa pun selain ASI?,14,formal,True,val2,2,14,0.5,True,True,"14,18,7",tinggi
+15,Payudara saya terasa kecil dan saya takut produksi susunya kurang. Bagaimana memastikan bayi mendapat cukup?,15,kalimat_panjang,True,val2,0,15,0.209,True,True,"15,37,21",rendah
+16,"Bayi saya umur 1 minggu, idealnya disusui berapa jam sekali?",16,formal,True,val2,1,16,0.308,True,True,"16,3,15",sedang
+17,Saya ibu bekerja. Berapa lama hasil pompaan ASI bisa disimpan di freezer dan kulkas?,17,kalimat_panjang,True,val2,2,17,0.436,True,True,"17,39,3",tinggi
+18,Anak saya sudah 2 tahun dan masih menyusu sebelum tidur. Apakah sudah waktunya berhenti?,18,kalimat_panjang,True,val2,1,18,0.336,True,True,"18,29,31",sedang
+19,Apa yang dimaksud dengan IMD yang disarankan bidan saat persalinan nanti?,19,formal,True,val2,1,19,0.293,True,True,"19,1,14",sedang
+20,"Mohon info, vaksin apa saja yang termasuk program pemerintah untuk bayi?",20,formal,True,val2,2,20,0.382,True,True,"20,24,23",tinggi
+21,"Setelah suntik DPT kemarin, paha anak saya bengkak dan badannya hangat. Apakah itu biasa?",21,kalimat_panjang,True,val2,1,21,0.275,True,True,"21,32,33",sedang
+22,"Jadwal vaksin anak saya besok, tapi dia sedang hidung meler dan batuk. Tetap berangkat atau ditunda?",22,kalimat_panjang,True,val2,2,22,0.388,True,True,"22,23,3",tinggi
+23,"Karena sempat sakit, imunisasi anak saya tertunda beberapa bulan. Apakah harus mengulang dari dosis pertama?",23,kalimat_panjang,True,val2,2,23,0.384,True,True,"23,22,5",tinggi
+24,Saya ragu memvaksin anak karena banyak berita efek samping berbahaya. Seberapa aman sebenarnya?,24,kalimat_panjang,True,val2,0,21,0.232,False,True,"21,3,24",rendah
+25,"Di lengan kanan bayi saya muncul bisul kecil setelah suntik BCG, apakah perlu diobati?",25,kalimat_panjang,True,val2,2,25,0.439,True,True,"25,21,35",tinggi
+26,Kapan biasanya bayi bisa membalikkan badanya sendiri dari posisi telentang?,26,salah_ketik,True,val2,1,26,0.308,True,True,"26,27,37",sedang
+27,At what age bayi bisa duduk sendiri tanpa disangga bantal?,27,campur_inggris,True,val2,2,27,0.571,True,True,"27,28,26",tinggi
+28,"Anak saya sudah 14 bulan tapi masih merambat berpegangan sofa, kapan normalnya bisa jalan sendiri?",28,kalimat_panjang,True,val2,2,28,0.549,True,True,"28,27,26",tinggi
+29,Kosakata anak saya yang 20 bulan baru 'mama' dan 'mimi'. Apakah perkembangan bahasanya terlambat?,29,kalimat_panjang,True,val2,2,29,0.35,True,True,"29,23,30",tinggi
+30,Kegiatan sederhana apa yang bisa saya lakukan dirumah untuk melatih kemampuan bayi saya?,30,salah_ketik,True,val2,2,30,0.406,True,True,"30,27,28",tinggi
+31,Apakah tidak apa-apa membiarkan balita menonton kartun di tablet supaya tenang?,31,formal,True,val2,2,31,0.572,True,True,"31,24,12",tinggi
+32,Suhu anak saya 38 derajat sejak sore. Apa yang perlu saya lakukan di rumah?,32,kalimat_panjang,True,val2,0,32,0.222,True,True,"32,17,2",rendah
+33,Sejak pagi anak saya buang air besar encer lima kali. Perlu diberi apa?,33,kalimat_panjang,True,val2,2,33,0.491,True,True,"33,13,7",tinggi
+34,"Tali pusar bayi saya belum copot, apakah perlu ditutup kasa atau diolesi sesuatu?",34,kalimat_panjang,True,val2,2,34,0.419,True,True,"34,27,26",tinggi
+35,"Mata dan wajah bayi saya terlihat agak kekuningan di hari ketiga, apakah berbahaya?",35,kalimat_panjang,True,val2,1,35,0.317,True,True,"35,24,9",sedang
+36,"Area bokong bayi saya kemerahan dan berbintik setelah memakai diaper semalaman, bagaimana merawatnya?",36,campur_inggris,True,val2,1,36,0.26,True,True,"36,38,21",sedang
+37,Berapa lama total waktu tidur yang wajar untuk anak berumur 2 tahun dalam sehari?,37,formal,True,val2,1,37,0.324,True,True,"37,9,31",sedang
+38,Sebenarnya GrowWithMe ini aplikasi apa dan bisa membantu saya dalam hal apa?,38,formal,True,val2,2,38,0.473,True,True,"38,39,40",tinggi
+39,"Kalau aplikasi bilang anak saya severely stunted, apakah itu sudah pasti benar?",39,campur_inggris,True,val2,2,39,0.38,True,True,"39,40,1",tinggi
+40,Apa dasar perhitungan aplikasi ini ketika memberi label normal atau pendek pada anak?,40,formal,True,val2,1,38,0.257,False,False,"38,20,1",sedang
+41,Bagaimana cara membuat kopi susu gula aren yang enak?,,luar_topik,False,val2,0,30,0.22,False,False,"30,11,13",rendah
+42,Berapa biaya perpanjangan SIM di Jakarta tahun ini?,,luar_topik,False,val2,0,31,0.205,False,False,"31,13,18",rendah
+43,Apa rekomendasi laptop untuk mahasiswa dengan budget lima juta?,,luar_topik,False,val2,0,7,0.178,False,False,"7,37,39",rendah
+44,"Kucing saya tidak mau makan sejak kemarin, kenapa ya?",,luar_topik_dekat,False,val2,2,12,0.352,False,False,"12,33,6",tinggi
+45,Bagaimana cara menulis surat lamaran kerja yang menarik?,,luar_topik,False,val2,0,40,0.248,False,False,"40,17,3",rendah
+46,Tolong jelaskan perbedaan virus dan bakteri.,,luar_topik_dekat,False,val2,0,32,0.12,False,False,"32,4,1",rendah
+47,Kapan waktu terbaik menanam padi di musim hujan?,,luar_topik,False,val2,0,18,0.298,False,False,"18,31,8",rendah
+48,Berapa skor pertandingan sepak bola semalam?,,luar_topik,False,val2,0,21,0.193,False,False,"21,32,22",rendah
+49,"Saya sering sakit kepala saat bekerja di depan komputer, apa penyebabnya?",,luar_topik_dekat,False,val2,0,22,0.234,False,False,"22,26,17",rendah
+50,Bagaimana cara mengurus akta kelahiran anak di dukcapil?,,luar_topik_dekat,False,val2,0,33,0.151,False,False,"33,31,28",rendah
+51,Rekomendasi tempat wisata keluarga di Bali dong.,,luar_topik,False,val2,0,10,0.357,False,False,"10,37,7",rendah
+52,Apa saja syarat mendaftar anak masuk SD negeri?,,luar_topik_dekat,False,val2,0,20,0.152,False,False,"20,33,28",rendah
+53,Bagaimana cara menghitung pajak penghasilan karyawan?,,luar_topik,False,val2,0,40,0.258,False,False,"40,6,12",rendah
+54,Obat apa yang aman untuk ibu hamil yang sedang flu?,,luar_topik_dekat,False,val2,0,22,0.216,False,False,"22,6,33",rendah
+55,Cara membersihkan noda tinta di baju putih.,,luar_topik,False,val2,1,34,0.322,False,False,"34,14,36",sedang

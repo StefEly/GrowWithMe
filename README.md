@@ -31,7 +31,7 @@ Untuk notebook dan eksperimen, pasang juga `requirements-dev.txt`.
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Buka `http://localhost:8501`, jangan langsung ke alamat halaman seperti `/imunisasi`. Font Nunito diambil dari internet; tanpa internet, aplikasi memakai font bawaan.
+Buka `http://localhost:8501`, jangan langsung ke alamat halaman seperti `/imunisasi`. Font (Fredoka, Plus Jakarta Sans, Nunito; lisensi SIL OFL) ada di `static/fonts/`, jadi tidak butuh internet.
 
 Uji otomatis: `.venv\Scripts\python.exe tests/uji_aplikasi.py <mode>`. Daftar mode ada di awal file tersebut.
 
@@ -65,6 +65,7 @@ $env:GWM_PUBLIC_MODE = "1"
 | `pages/` | Tujuh halaman aplikasi |
 | `core/` | Aturan, penyimpanan, dan komponen tampilan |
 | `assets/` | Gaya tampilan (CSS) dan gambar maskot Wippy |
+| `static/fonts/` | File font dan lisensinya (SIL OFL) |
 | `growth_predictor.py` | Prediksi status tinggi badan |
 | `chatbot/` | Chatbot FAQ, data, dan hasil evaluasinya |
 | `Notebook/` | Eksperimen model dan model terlatih |

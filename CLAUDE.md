@@ -1,6 +1,6 @@
 # KONTEKS UTAMA PROYEK: GROWWITHME!
 
-_Terakhir diperbarui: 19 Desember 2026_
+_Terakhir diperbarui: 20 Desember 2026_
 
 ## 0. Cara Menggunakan Dokumen Ini
 
@@ -452,7 +452,7 @@ Aturan tambahan:
 
 Pertanyaan tentang REST API buatan sendiri tidak lagi relevan, karena backend Flask dibatalkan.
 
-### 6.1 Aplikasi Streamlit: Tahap 1, 1.5, dan sesi C1–D — Sedang dikerjakan (kode selesai dan lulus uji otomatis; tampilan di browser perlu diverifikasi)
+### 6.1 Aplikasi Streamlit: Tahap 1, 1.5, dan sesi C1–F — Sedang dikerjakan (kode selesai dan lulus uji otomatis; tampilan di browser perlu diverifikasi)
 
 Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.py`
 
@@ -462,19 +462,28 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 - **Pesan galat:** `app.py` menampilkan `error_card()` jika halaman gagal dimuat (rincian di terminal). `saving()` menampilkan toast "Tersimpan ✓" atau pesan ramah jika file tidak bisa ditulis. Tanggal rusak di `profil.json` diperlakukan seperti JSON rusak (dicadangkan).
 - **Pertumbuhan:** umur dihitung dalam hari → `GrowthPredictor.predict(age_days=...)`; kartu hasil, Z-Score WHO, keyakinan model, disclaimer, grafik WHO (z = −3, −2, 0, +2; rentang 0–24 atau 0–60 bulan), dan riwayat yang bisa dihapus per baris. Kartu hasil memuat kategori, arti, saran, tanggal, "Standar: WHO Child Growth Standards 2006", disclaimer, dan tombol "Tanya Wippy tentang hasil ini" (menjelaskan pengukuran di kartu itu). Berat badan hanya dicatat dan diberi label belum dinilai. Jika status model berbeda dari rumus WHO, perbedaan itu ditampilkan. Satu tanggal hanya boleh punya satu pengukuran.
 - **Beranda:** kartu anak (umur, status tinggi terakhir, imunisasi berikutnya, progres milestone; `core/dashboard.py`), "Perlu diperhatikan" (lihat Fitur 4), chip kategori (menekannya membuka Knowledge Hub dengan kategori itu terpilih, lewat `st.session_state["kategori_hub"]`), grid menu 2 kolom (6 tombol), "Tahukah kamu?" (berganti tiap hari; nutrisi, pertumbuhan, atau perkembangan), dan "Artikel untukmu" (sampai 3 kartu geser, satu per kategori). Keduanya sesuai umur, bukan tanda bahaya, dan diambil dari `data/konten/` (`home_articles()` di `core/konten.py`).
-- **Interaksi (sesi C1, 19 Desember 2026):** efek hover/tekan dan animasi masuk ada di bagian akhir `style.css` dan mati jika `prefers-reduced-motion` aktif. Pop up memakai `article_dialog()`, kartu ringkas memakai `notice_card()`, konfirmasi simpan memakai `toast_saved()` ("Tersimpan ✓"). Tombol "← Kembali" (`back_link()` di `app.py`) muncul di Milestone dan Knowledge Hub dan selalu menuju Beranda.
+- **Interaksi (sesi C1, 19 Desember 2026):** efek hover/tekan dan animasi masuk ada di bagian akhir `style.css` dan mati jika `prefers-reduced-motion` aktif. Pop up memakai `article_dialog()`, kartu ringkas memakai `notice_card()`, konfirmasi simpan memakai `toast_saved()` ("Tersimpan ✓"). Tombol "← Kembali" (`back_link()` di `app.py`) muncul di setiap halaman selain Beranda dan selalu menuju Beranda.
 - **Imunisasi:** lihat Fitur 2 di Bagian 3. **Milestone:** lihat Fitur 3B. **Wippy:** lihat Fitur 1. **Knowledge Hub:** lihat Fitur 4.
 - **Navigasi bawah:** Beranda, Tumbuh, Wippy, Imunisasi, Profil. Milestone dan Knowledge Hub dibuka dari Beranda atau dari chat.
 - **Alamat langsung:** buka aplikasi lewat `http://localhost:8501`. Jika alamat halaman (misalnya `/imunisasi`) dibuka langsung sebelum Beranda pernah dimuat sejak server menyala, Streamlit memakai mode lama folder `pages/`, sehingga CSS, navigasi bawah, dan tombol Kembali tidak muncul. Belum diperbaiki.
 - **Penyimpanan:** `data/profil.json` hanya berisi data mentah; umur, status, dan Z-Score dihitung ulang saat ditampilkan. File ini berisi data pribadi anak: jangan dimasukkan ke Git. Folder proyek berada di OneDrive, sehingga file ini dapat ikut tersinkron ke cloud.
-- Pengaturan: `.streamlit/config.toml` mematikan statistik penggunaan Streamlit. Akses dari luar komputer ini ditolak oleh `core/storage.py` dalam mode lokal (lihat "Siap deploy" di bawah). Font Nunito diambil dari Google Fonts (butuh internet; tanpa internet dipakai font bawaan).
+- Pengaturan: `.streamlit/config.toml` mematikan statistik penggunaan Streamlit. Akses dari luar komputer ini ditolak oleh `core/storage.py` dalam mode lokal (lihat "Siap deploy" di bawah). Font disimpan di `static/fonts/` (tidak butuh internet; lihat sesi F).
 - **Desain (Tahap 1.5):** bingkai HP 430px, navigasi bawah tetap (`st.navigation(position="hidden")` + `bottom_nav()`), header dengan maskot Tippy, kartu ikon, chip kategori, dan kartu status pastel. Maskot memakai gambar dari `assets/tippy/` (lihat Bagian 6.2). `toolbarMode = "minimal"` menyembunyikan tombol Deploy.
 - **Keputusan warna (sesi D):** merah hanya untuk pesan darurat Wippy, peringatan KIPI gawat, serta hasil Pendek/Sangat pendek (kartu hasil dan RISK012 di Beranda; kartu hasil "Pendek" bernada oranye). Artikel, milestone, dan imunisasi di Beranda netral. Warna utama tombol `#2F6B45` (sebelumnya `#6B9E78`, kontras teks putihnya kurang). Teks caption, sudut kolom isian, dan expander diseragamkan di `style.css`; ruang kanan grafik ditambah supaya "0 (median)" tidak terpotong.
 - **Bug grafik (Tahap 1.5):** `padding=12` membuat Streamlit gagal menggambar grafik ("Cannot create property 'bottom' on number '12'"). Padding sudah dihapus; jangan mengisi padding Altair dengan angka tunggal. Sudah dicek lewat Chrome headless (19 Desember 2026): grafik tergambar dan tidak ada error JavaScript. AppTest sendiri tidak menjalankan JavaScript.
 - **Penanganan input tidak wajar (diperbaiki 19 Desember 2026):** halaman menangkap `ValueError`, bukan `InputError`. Setelah Streamlit memuat ulang modul, predictor di cache masih memakai kelas `InputError` lama sehingga `except InputError` tidak cocok. Pengukuran yang ditolak tidak disimpan.
-- **Uji otomatis (`tests/uji_aplikasi.py`, mode `predict`, `pages`, `maskot`, `imunisasi`, `milestone`, `konteks`, `darurat`, `wippy`, `info`, `pembuka`, `beranda`, `skenario`, dan `publik`; 19 Desember 2026, 13 mode lulus):** semua halaman berjalan tanpa error (Streamlit AppTest), alur simpan/hapus/validasi, contoh prediksi, dan kurva WHO cocok dengan rumus di `growth_predictor.py`, dan spesifikasi grafik tanpa padding berupa angka. Mode `info` juga memeriksa bahwa Knowledge Hub bebas warna merah. **Tombol Kembali dan navigasi bawah dicek di browser, bukan oleh uji otomatis**, karena perpindahan halaman di AppTest melewati `app.py`. Cek Chrome headless sesi C1 (lebar 430 dan 360px, profil contoh): tanpa error, tanpa geser samping, dan pop up berhenti di atas navigasi bawah. Jangan menjalankan semua mode sekaligus: 12 proses bersamaan menghabiskan memori (maksimal sekitar 4). Sesi D dicek dengan cara yang sama di 430 dan 360px: semua halaman, pop up Milestone, chip kategori, tombol Kembali, dan navigasi bawah tidak menutupi isi. Sesi C2 dicek dengan cara yang sama pada salinan aplikasi (splash, pengenalan, Beranda, Pertumbuhan, Wippy, Knowledge Hub, anak di atas 60 bulan).
+- **Uji otomatis (`tests/uji_aplikasi.py`, mode `predict`, `pages`, `maskot`, `imunisasi`, `milestone`, `konteks`, `darurat`, `wippy`, `info`, `pembuka`, `beranda`, `skenario`, `publik`, dan `tampilan`; 20 Desember 2026, 14 mode lulus):** semua halaman berjalan tanpa error (Streamlit AppTest), alur simpan/hapus/validasi, contoh prediksi, dan kurva WHO cocok dengan rumus di `growth_predictor.py`, dan spesifikasi grafik tanpa padding berupa angka. Mode `info` juga memeriksa bahwa Knowledge Hub bebas warna merah. Perpindahan halaman di AppTest melewati `app.py`, kecuali lewat `buka()` di mode `tampilan` dan `publik`, yang memaksanya memakai `st.navigation`; tombol Kembali dan footer diuji dengan cara itu. Navigasi bawah tetap dicek di browser. Cek Chrome headless sesi C1 (lebar 430 dan 360px, profil contoh): tanpa error, tanpa geser samping, dan pop up berhenti di atas navigasi bawah. Jangan menjalankan semua mode sekaligus: 12 proses bersamaan menghabiskan memori (maksimal sekitar 4). Sesi D dicek dengan cara yang sama di 430 dan 360px: semua halaman, pop up Milestone, chip kategori, tombol Kembali, dan navigasi bawah tidak menutupi isi. Sesi C2 dicek dengan cara yang sama pada salinan aplikasi (splash, pengenalan, Beranda, Pertumbuhan, Wippy, Knowledge Hub, anak di atas 60 bulan).
 
 - **Uji skenario Wippy (sesi D):** 10 kasus, hasil apa adanya di `tests/hasil_uji_wippy.md`: 8 sesuai, 2 tidak sesuai ("Anakku suka lepeh makanan…" mendapat saran MPASI, bukan FAQ 12; "Umur segini harusnya anakku sudah bisa apa aja?" dijawab cadangan karena lapisan konteks tidak mengenalinya). Pola dan chatbot tidak diubah karenanya. Ini uji fungsi, bukan ukuran akurasi.
+
+**Polish tampilan (sesi F, 20 Desember 2026):**
+
+- **Teks:** tiga lapis, yaitu Fredoka 600 (judul halaman, "Halo, nama!"), Plus Jakarta Sans 600–700 (heading, judul kartu, tombol), dan Nunito 400 (isi; penekanan 700). Semuanya berlisensi SIL OFL, subset latin dari Google Fonts, didaftarkan di `.streamlit/config.toml` (`[[theme.fontFaces]]`, `enableStaticServing`). Ukuran, warna teks, jarak, sudut, dan bayangan diatur lewat variabel di awal `style.css`.
+- **Kontras:** dihitung di browser untuk semua teks di tujuh halaman; semuanya minimal 4,5:1 (teks besar 3:1). Warna terracotta `#A3532B` hanya untuk label kecil, bukan peringatan.
+- **Footer** (`footer()` di `core/ui.py`): nama pembuat di setiap halaman dan pengenalan. Dibuat sebelum isi halaman dan diletakkan paling bawah lewat CSS `order`, supaya tetap ada saat halaman memanggil `st.stop()`.
+- **FAQ aplikasi** (`core/faq_aplikasi.py`): 8 pertanyaan tentang cara memakai aplikasi, di bawah Beranda (juga tanpa profil). Terpisah dari `chatbot/faq.csv`. Jawaban tentang penyimpanan data mengikuti mode yang aktif.
+- **Tab:** chip Beranda, kategori Knowledge Hub, dan "Lompat ke usia" berupa satu baris yang digeser ke samping; ukurannya tidak berubah saat dipilih. Skrip kecil di footer (`GESER_TAB`) menggeser tab yang baru dipilih ke tengah. Kelompok usia Milestone tetap berupa kotak pilihan.
+- **Animasi:** isi halaman masuk 220 ms (`page_transition()`). Pembungkus navigasi bawah dan splash harus dikecualikan, karena `transform` merusak `position: fixed`. Semua animasi mati jika `prefers-reduced-motion` aktif.
 
 **Siap deploy (sesi E, 19 Desember 2026): Streamlit Community Cloud lewat GitHub.** Push dan deploy dilakukan sendiri oleh tim; **belum pernah dijalankan di Community Cloud**.
 
@@ -566,7 +575,7 @@ Aplikasi harus:
 4. Memverifikasi data milestone terhadap dokumen CDC, memverifikasi data imunisasi terhadap Kepmenkes, dan mengisi `vaksin_deskripsi.csv`.
 5. Membuat perhitungan dan grafik Berat Badan menurut Umur dan Berat Badan menurut Panjang/Tinggi Badan.
 6. Push ke GitHub dan deploy ke Streamlit Community Cloud (langkah di README.md), lalu memastikan baris "Versi demo" muncul di footer.
-7. Memeriksa tampilan sesi C2 dan D di browser (splash, pengenalan, Beranda baru, pop up Milestone, chip kategori).
+7. Memeriksa tampilan sesi C2, D, dan F di browser (splash, pengenalan, Beranda, pop up Milestone, font, tab, FAQ, footer).
 
 ## 10. Struktur Repositori (bagian utama)
 
@@ -585,10 +594,12 @@ ML/
 │   ├── konten.py                  # artikel Knowledge Hub, milestone per usia, aktivitas (opsional)
 │   ├── darurat.py                 # tanda bahaya lapisan aplikasi, dijalankan paling awal
 │   ├── wippy_context.py           # lapisan konteks Wippy (regex), terpisah dari chatbot v3
+│   ├── faq_aplikasi.py            # FAQ cara memakai aplikasi (Beranda)
 │   ├── storage.py                 # simpan/muat data/profil.json, atau session_state saja (mode publik)
 │   ├── ui.py                      # header, kartu, chip, navigasi bawah, format teks, cek profil
 │   └── growth_chart.py            # kurva WHO dan grafik Altair
 ├── assets/style.css               # tema
+├── static/fonts/                  # font dan lisensi OFL, disajikan di /app/static/fonts/
 ├── assets/tippy/                  # 19 PNG maskot Wippy (jangan diubah atau dipindahkan)
 ├── tests/uji_aplikasi.py          # uji otomatis aplikasi (data sementara)
 ├── tests/hasil_uji_wippy.md       # hasil 10 skenario Wippy, ditulis oleh mode `skenario`

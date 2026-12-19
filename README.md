@@ -63,7 +63,7 @@ $env:GWM_PUBLIC_MODE = "1"
 | --- | --- |
 | `app.py` | Titik masuk aplikasi |
 | `pages/` | Tujuh halaman aplikasi |
-| `core/` | Aturan, penyimpanan, dan komponen tampilan |
+| `core/` | Aturan, penyimpanan, komponen tampilan, dan FAQ cara memakai aplikasi |
 | `assets/` | Gaya tampilan (CSS) dan gambar maskot Wippy |
 | `static/fonts/` | File font dan lisensinya (SIL OFL) |
 | `growth_predictor.py` | Prediksi status tinggi badan |

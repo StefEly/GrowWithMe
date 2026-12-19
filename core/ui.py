@@ -345,11 +345,23 @@ def saving():
         toast_saved()
 
 
+PEMBUAT = "Made with care by Emerentiana Sundrawan, Stefanie Elysia, and Celine Johana Anggita."
+
+
 def footer():
-    """Catatan kecil di bawah setiap halaman, hanya dalam mode publik (lihat storage.public_mode())."""
+    """Catatan kecil di bawah setiap halaman. Baris "Versi demo" hanya dalam mode publik."""
+    demo = "<div>Versi demo · data hanya tersimpan di tab ini</div>" if storage.public_mode() else ""
     with st.container(key="footer"):
-        if storage.public_mode():
-            st.html('<div class="gwm-footer">Versi demo · data hanya tersimpan di tab ini</div>')
+        st.html(f'<footer class="gwm-footer"><div>{escape(PEMBUAT)}</div>{demo}</footer>')
+
+
+def faq_list(isi):
+    """Daftar tanya jawab yang bisa dibuka-tutup. isi: [(pertanyaan, jawaban)]."""
+    st.header("Pertanyaan yang Sering Diajukan")
+    with st.container(key="faq", gap="small"):
+        for tanya, jawab in isi:
+            with st.expander(tanya):
+                st.html(f'<div class="gwm-faq">{_teks(jawab)}</div>')
 
 
 def error_card():
@@ -512,8 +524,11 @@ def usable_profile():
     return profil if profil and profil["tanggal_lahir"] <= date.today() else None
 
 
-def require_profile():
-    """Profil aktif. Jika belum bisa dipakai, arahkan pengguna ke halaman Profil dan hentikan halaman ini."""
+def require_profile(sebelum_berhenti=None):
+    """Profil aktif. Jika belum bisa dipakai, arahkan pengguna ke halaman Profil dan hentikan halaman ini.
+
+    sebelum_berhenti: fungsi untuk menampilkan isi yang tidak butuh profil, di bawah ajakan mengisi profil.
+    """
     profil = usable_profile()
     if profil is None:
         if storage.get_profile():
@@ -524,6 +539,8 @@ def require_profile():
             label = "Isi profil anak"
         if st.button(label, type="primary", width="stretch"):
             st.switch_page("pages/profil.py")
+        if sebelum_berhenti:
+            sebelum_berhenti()
         st.stop()
     return profil
 

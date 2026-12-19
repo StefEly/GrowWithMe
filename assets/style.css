@@ -289,8 +289,16 @@ h3 { font-size: var(--teks-kartu) !important; }
 }
 .gwm-kecil a { color: #2F6B45; }
 /* Dibuat sebelum isi halaman (lihat app.py), tetapi ditampilkan paling bawah */
-.st-key-footer { order: 99; }
-.gwm-footer { color: var(--warna-caption); font-size: var(--teks-caption); line-height: 1.5; text-align: center; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-footer) { order: 99; margin-top: 1rem; }
+.gwm-footer {
+  padding-top: 0.9rem;
+  border-top: 1px solid #E6E0D3;
+  color: var(--warna-caption);
+  font-size: var(--teks-caption);
+  line-height: 1.5;
+  text-align: center;
+}
+.gwm-faq { color: var(--warna-isi); font-size: var(--teks-isi); line-height: var(--baris-isi); }
 .gwm-risiko .gwm-card-body { margin-top: 0.5rem; }
 .gwm-gawat {
   background: #F9DEDA;

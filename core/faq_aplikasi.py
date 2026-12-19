@@ -1,0 +1,47 @@
+"""Tanya jawab tentang cara memakai aplikasi, ditampilkan di bawah Beranda.
+
+Terpisah dari FAQ kesehatan milik Wippy (chatbot/faq.csv). Isinya harus cocok dengan perilaku aplikasi: jangan
+menyebut fitur yang belum ada, dan ambil fakta medis hanya dari konten yang sudah ada di aplikasi.
+"""
+
+from growth_predictor import AGE_MAX_MONTH
+
+DATA_PUBLIK = (
+    "Data hanya tersimpan di tab browser ini, dan hilang saat tab ditutup atau dimuat ulang. Pengunjung lain tidak bisa "
+    "melihatnya. Karena ini versi demo, jangan masukkan data identitas sungguhan."
+)
+DATA_LOKAL = (
+    "Data disimpan dalam satu file di komputer yang menjalankan aplikasi ini, jadi tetap ada saat aplikasi dibuka lagi. "
+    "Aplikasi dalam mode ini hanya bisa dibuka dari komputer tersebut."
+)
+
+
+def app_faq(publik):
+    """[(pertanyaan, jawaban)]. publik: hasil storage.public_mode(), menentukan jawaban tentang penyimpanan data."""
+    return [
+        ("Apa itu GrowWithMe! dan untuk usia berapa?",
+         "GrowWithMe! adalah teman orang tua untuk mencatat dan memahami tumbuh kembang anak, dari tinggi badan, "
+         f"milestone, sampai imunisasi. Aplikasi ini untuk anak usia 0–{AGE_MAX_MONTH} bulan (0–5 tahun)."),
+        ("Bagaimana status tinggi badan anak dihitung?",
+         "Tinggi badan anak dibandingkan dengan standar WHO menurut umur dan jenis kelamin, lalu dinyatakan sebagai "
+         "Z-Score. Model Random Forest memakai Z-Score itu bersama umur, tinggi, dan jenis kelamin untuk menentukan "
+         "kategorinya: Normal, Pendek (stunted), atau Sangat pendek (severely stunted)."),
+        ("Apakah hasilnya sama dengan diagnosis dokter?",
+         "Tidak. Hasil di sini hanya skrining awal untuk membantu pemantauan, dan bisa saja keliru. Untuk penilaian yang "
+         "tepat, konsultasikan ke posyandu, puskesmas, atau dokter anak."),
+        ("Bagaimana cara mengukur tinggi badan yang benar?",
+         "Anak di bawah 2 tahun diukur berbaring (panjang badan). Mulai 2 tahun, anak diukur berdiri (tinggi badan). "
+         "Lepaskan sepatu dan hiasan rambut, lalu pastikan kepala, punggung, dan tumitnya lurus. Pengukuran paling akurat "
+         "dilakukan dengan alat ukur standar di posyandu atau puskesmas."),
+        ("Jadwal imunisasinya mengikuti apa?",
+         "Jadwalnya mengikuti program pemerintah, yaitu Kepmenkes HK.01.07/MENKES/1098/2024, dari lahir sampai usia "
+         "18 bulan. Tetap ikuti catatan di Buku KIA dan arahan tenaga kesehatan."),
+        ("Apa itu Wippy, dan apa batasannya?",
+         "Wippy menjawab pertanyaan dengan mencari jawaban yang paling cocok dari daftar tanya jawab yang sudah disiapkan. "
+         "Wippy bukan dokter dan bisa salah memahami pertanyaan. Jika ada tanda bahaya, seperti kejang, sesak napas, atau "
+         "anak sangat lemas, segera ke fasilitas kesehatan tanpa menunggu jawaban Wippy."),
+        ("Di mana data saya disimpan?", DATA_PUBLIK if publik else DATA_LOKAL),
+        ("Apa yang perlu dilakukan jika hasilnya Pendek atau Sangat pendek?",
+         "Tetap tenang, karena hasil ini bukan diagnosis. Cek lagi tanggal lahir dan cara mengukurnya, lalu periksakan anak "
+         "ke posyandu atau puskesmas. Jika hasilnya Sangat pendek, sebaiknya segera ke puskesmas atau dokter anak."),
+    ]

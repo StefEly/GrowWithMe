@@ -1,14 +1,16 @@
-"""Halaman Beranda: ringkasan anak, hal yang perlu diperhatikan, grid menu, tips hari ini, dan artikel sesuai umur anak."""
+"""Halaman Beranda: ringkasan anak, hal yang perlu diperhatikan, grid menu, tips hari ini, artikel sesuai umur anak, dan FAQ."""
 
 from datetime import date
 
 import streamlit as st
 
+from core import storage
 from core.dashboard import milestone_notice, summary
+from core.faq_aplikasi import app_faq
 from core.konten import home_articles, load_articles, milestone_article
 from core.ui import (
-    age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard, format_age,
-    notice_card, open_article, page_header, require_profile, tippy_icon,
+    age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard, faq_list,
+    format_age, notice_card, open_article, page_header, require_profile, tippy_icon,
 )
 
 # (kunci CSS, ikon, judul, keterangan, halaman tujuan)
@@ -41,9 +43,13 @@ def milestone_dialog(alasan):
         st.switch_page("pages/milestone.py")
 
 
+def tampilkan_faq():
+    faq_list(app_faq(storage.public_mode()))
+
+
 page_header("GrowWithMe!", "Teman orang tua baru dalam memantau tumbuh kembang anak.", "tippy_melambai")
 
-profil = require_profile()
+profil = require_profile(tampilkan_faq)
 hari_ini = date.today()
 
 age_limit_info(profil, "Prediksi pertumbuhan dinonaktifkan; catatan yang sudah ada tetap bisa dilihat.")
@@ -92,3 +98,5 @@ if untukmu:
     with st.container(key="untukmu", horizontal=True, wrap=False):
         for a in untukmu:
             article_card(a, "geser")
+
+tampilkan_faq()

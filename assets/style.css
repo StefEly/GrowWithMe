@@ -330,6 +330,7 @@ h3 { font-size: var(--teks-kartu) !important; }
   overflow-wrap: anywhere;
 }
 .gwm-kecil a { color: #2F6B45; }
+.gwm-petunjuk { font-size: 0.92em; }
 /* Dibuat sebelum isi halaman (lihat app.py), tetapi ditampilkan paling bawah */
 [data-testid="stLayoutWrapper"]:has(> .st-key-footer) { order: 99; margin-top: 1rem; }
 .gwm-footer {

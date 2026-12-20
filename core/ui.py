@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from datetime import date
 from html import escape
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import streamlit as st
 
@@ -509,15 +510,26 @@ def card(title, body, badge=None, badge_color=None):
     )
 
 
+SITUS_SERING_GANGGUAN = ("jdih.kemkes.go.id", "regulasi.bkpk.kemkes.go.id")
+PETUNJUK_TAUTAN = (
+    "Jika tautan tidak bisa dibuka, situs pemerintah mungkin sedang gangguan. Cari nomor dokumen ini di jdih.kemkes.go.id."
+)
+
+
 def source_links(sumber, url):
-    """HTML 'Sumber: ...' dengan tautan. url boleh berisi beberapa alamat yang dipisah ' ; '."""
+    """HTML 'Sumber: ...' dengan tautan. url boleh berisi beberapa alamat yang dipisah ' ; '.
+
+    Jika ada tautan ke situs hukum Kemenkes, di bawahnya ditambahkan petunjuk saat situs itu tidak bisa dibuka.
+    """
     alamat = [u.strip() for u in url.split(";") if u.strip().startswith(("https://", "http://"))]
     tautan = " · ".join(
         f'<a href="{escape(u, quote=True)}" target="_blank" rel="noopener noreferrer">'
         f'Buka sumber{f" {i}" if len(alamat) > 1 else ""}</a>'
         for i, u in enumerate(alamat, 1)
     )
-    return f"Sumber: {escape(sumber)}" + (f"<br>{tautan}" if tautan else "")
+    petunjuk = PETUNJUK_TAUTAN if any(urlsplit(u).hostname in SITUS_SERING_GANGGUAN for u in alamat) else ""
+    return (f"Sumber: {escape(sumber)}" + (f"<br>{tautan}" if tautan else "")
+            + (f'<br><span class="gwm-petunjuk">{petunjuk}</span>' if petunjuk else ""))
 
 
 def progress_bar(nilai, total, label):

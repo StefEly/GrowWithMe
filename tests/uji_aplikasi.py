@@ -237,6 +237,12 @@ if part == "imunisasi":
     k = [p for p in potongan(at) if "Vaksin heksavalen" in p]; assert len(k) == 1 and "sudah tercakup. Ikuti jadwal dari tenaga kesehatan dan Buku KIA." in k[0]
     assert not re.search("gwm-gawat|gwm-maskot|#F9DEDA|#8F352D", k[0]) and k[0].count("Buka sumber</a>") == 2 and "enam-perlindungan" in k[0] and "perkuat-perlindungan" in k[0]
     assert html(at).index("Vaksin heksavalen") < html(at).index('class="gwm-dosis"'); print("ok info heksavalen di atas jadwal, netral")
+    from core import ui
+    p = "situs pemerintah mungkin sedang gangguan"; gov = r'href="https://(?:jdih|regulasi\.bkpk)\.kemkes\.go\.id'
+    for s in (s for s in potongan(at) if "Sumber: " in s): assert len(re.findall(gov, s)) == s.count(p), s  # tepat satu di bawah tiap tautan jdih/regulasi, tidak di sumber lain
+    for u, n in (("https://jdih.kemkes.go.id/a.pdf", 1), ("https://regulasi.bkpk.kemkes.go.id/a ; https://www.who.int/b", 1), ("https://kemkes.go.id/a", 0), ("https://www.who.int/?x=jdih.kemkes.go.id", 0)):
+        assert ui.source_links("X", u).count(p) == n, u
+    print("ok petunjuk tautan situs pemerintah")
     materi = {p for p in potongan(at) if "gwm-risiko" in p}; gawat = [p for p in materi if "gwm-gawat" in p]
     assert len(materi) == 4 and len(gawat) == 1 and "Tanda KIPI" in gawat[0] and "gwm-maskot" not in "".join(materi)
     assert html(at).count('href="https://jdih.kemkes.go.id') >= 22 and "Buku KIA" in html(at); print("ok KIPI dan sumber")

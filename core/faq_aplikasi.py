@@ -47,7 +47,8 @@ def app_faq(publik):
          "berarti masih ada yang belum dicek. Ini bukan diagnosis, dan setiap anak berkembang dengan kecepatannya sendiri."),
         ("Jadwal imunisasinya mengikuti apa?",
          "Jadwalnya mengikuti program pemerintah, yaitu Kepmenkes HK.01.07/MENKES/1098/2024, dari lahir sampai usia "
-         "18 bulan. Tetap ikuti catatan di Buku KIA dan arahan tenaga kesehatan."),
+         "18 bulan. Jadwal ini belum diperbarui dengan keputusan yang lebih baru, termasuk peralihan ke vaksin heksavalen "
+         "(gabungan DPT-HB-Hib dan IPV). Jika jadwal dari tenaga kesehatan atau Buku KIA berbeda, ikuti jadwal tersebut."),
         ("Apa itu Wippy, dan apa batasannya?",
          "Wippy menjawab pertanyaan dengan mencari jawaban yang paling cocok dari daftar tanya jawab yang sudah disiapkan. "
          "Wippy bukan dokter dan bisa salah memahami pertanyaan. Jika ada tanda bahaya, seperti kejang, sesak napas, atau "

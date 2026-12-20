@@ -130,6 +130,7 @@ Angka ini hanya untuk chatbot FAQ, tidak termasuk aturan tanda bahaya dan data a
 - Isi 40 jawaban FAQ ditulis dengan bantuan AI dan masih perlu dicocokkan dengan dokumen resmi.
 - Hasil Perkembangan memakai aturan buatan tim, bukan alat skrining yang sudah divalidasi. Hanya lima butir gerak yang punya batas usia dari WHO.
 - Isi folder `referensi/` (terjemahan, pembagian domain, dan pasangan butir CDC dengan WHO) dibuat dengan bantuan AI dan masih perlu dicek tim.
+- Jadwal imunisasi mengikuti Kepmenkes 1098/2024 dan belum diperbarui dengan keputusan terbaru, termasuk peralihan ke vaksin heksavalen. Halaman Imunisasi hanya menampilkan info tentang heksavalen. Perlu dicek tim.
 - Berat badan hanya dicatat, tidak diklasifikasikan.
 - Belum ada pengingat otomatis.
 

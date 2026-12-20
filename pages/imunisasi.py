@@ -20,6 +20,19 @@ from core.ui import (
 BANYAK_BELUM_TERCATAT = 3  # mulai jumlah ini, pemberitahuan untuk melengkapi catatan ditampilkan
 TANYA_PETUGAS = "Tanyakan ke Puskesmas/dokter dengan membawa Buku KIA."
 
+# Info saja: jadwal dan aturan status tetap mengikuti data/konten/imunisasi.csv (Kepmenkes 1098/2024)
+HEKSAVALEN = (
+    "Sejak 2025–2026 Kemenkes memperluas vaksin heksavalen secara bertahap. Vaksin ini menggabungkan DPT-HB-Hib dan IPV "
+    "dalam satu suntikan pada usia 2, 3, dan 4 bulan, tetap disertai polio tetes (bOPV). Jika anak mendapat heksavalen, "
+    "dosis DPT-HB-Hib dan IPV pada usia tersebut sudah tercakup. Ikuti jadwal dari tenaga kesehatan dan Buku KIA."
+)
+SUMBER_HEKSAVALEN = [
+    ("Kemenkes, Satu Langkah, Enam Perlindungan: Kemenkes Canangkan Imunisasi Heksavalen Nasional",
+     "https://kemkes.go.id/id/satu-langkah-enam-perlindungan-kemenkes-canangkan-imunisasi-heksavalen-nasional"),
+    ("Kemenkes, Pemerintah Perkuat Perlindungan Anak melalui Imunisasi Heksavalen",
+     "https://www.kemkes.go.id/id/pemerintah-perkuat-perlindungan-anak-melalui-imunisasi-heksavalen"),
+]
+
 # Status yang disimpan -> pilihan yang dilihat orang tua
 PILIHAN = {None: "Belum tercatat", DOSIS_SUDAH: "Sudah diberikan", DOSIS_BELUM: "Belum diberikan"}
 
@@ -112,6 +125,8 @@ with st.container():
             f"{jumlah(BELUM_TERCATAT)} dosis belum tercatat, belum tentu belum diberikan. Cocokkan dengan Buku KIA.",
             CATEGORY_COLORS["Kesehatan"],
         )
+
+icon_card("ℹ️", "Vaksin heksavalen", HEKSAVALEN, CATEGORY_COLORS["Imunisasi"], sumber=SUMBER_HEKSAVALEN)
 
 # ---------------------------------------------------------------- garis waktu
 st.header("Jadwal per usia")

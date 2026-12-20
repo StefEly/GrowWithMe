@@ -234,6 +234,9 @@ if part == "imunisasi":
     for d in jadwal: storage.set_immunization(d["id"], "sudah")
     at = buka(); assert "Semua dosis di jadwal ini sudah diberikan" in html(at) and "21 dari 21" in html(at) and "width:100.0%" in html(at) and hitung(at)[0] == 21; print("ok lengkap")
 
+    k = [p for p in potongan(at) if "Vaksin heksavalen" in p]; assert len(k) == 1 and "sudah tercakup. Ikuti jadwal dari tenaga kesehatan dan Buku KIA." in k[0]
+    assert not re.search("gwm-gawat|gwm-maskot|#F9DEDA|#8F352D", k[0]) and k[0].count("Buka sumber</a>") == 2 and "enam-perlindungan" in k[0] and "perkuat-perlindungan" in k[0]
+    assert html(at).index("Vaksin heksavalen") < html(at).index('class="gwm-dosis"'); print("ok info heksavalen di atas jadwal, netral")
     materi = {p for p in potongan(at) if "gwm-risiko" in p}; gawat = [p for p in materi if "gwm-gawat" in p]
     assert len(materi) == 4 and len(gawat) == 1 and "Tanda KIPI" in gawat[0] and "gwm-maskot" not in "".join(materi)
     assert html(at).count('href="https://jdih.kemkes.go.id') >= 22 and "Buku KIA" in html(at); print("ok KIPI dan sumber")
@@ -922,7 +925,7 @@ elif part == "tampilan":
         e = [x for x in at.expander if x.label in tanya]; assert [x.label for x in e] == tanya and not any(x.proto.expanded for x in e)
         assert "Pertanyaan yang Sering Diajukan" in [h.value for h in at.header] and len(faq(at)) == len(tanya)
         semua = " ".join(faq(at)); assert (escape(DATA_PUBLIK) in semua, escape(DATA_LOKAL) in semua) == (publik, not publik)
-        assert not re.search("pengingat|notifikasi|mengingatkan", semua) and all(x in semua for x in ("0–60 bulan", "1098/2024", "Random Forest", "berbaring", "bukan dokter"))
+        assert not re.search("pengingat|notifikasi|mengingatkan", semua) and all(x in semua for x in ("0–60 bulan", "1098/2024", "heksavalen", "belum diperbarui", "Random Forest", "berbaring", "bukan dokter"))
     del os.environ["GWM_PUBLIC_MODE"]; print("ok FAQ", len(tanya), "pertanyaan, jawaban penyimpanan sesuai mode")
     tema = tomllib.loads((root / ".streamlit" / "config.toml").read_text(encoding="utf-8")); assert tema["server"]["enableStaticServing"]
     for f in tema["theme"]["fontFaces"]:

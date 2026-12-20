@@ -160,13 +160,18 @@ def empty_card(title, body):
     )
 
 
-def icon_card(icon, title, body, color=CATEGORY_COLORS["Pertumbuhan"], gambar=""):
-    """Kartu putih dengan ikon di lingkaran pastel, judul, dan deskripsi. gambar: HTML photo_html() pengganti ikon."""
+def icon_card(icon, title, body, color=CATEGORY_COLORS["Pertumbuhan"], gambar="", sumber=()):
+    """Kartu putih dengan ikon di lingkaran pastel, judul, dan deskripsi.
+
+    gambar: HTML photo_html() pengganti ikon; sumber: [(nama, url)].
+    """
     ikon = gambar or f'<div class="gwm-icon" style="background:{escape(color, quote=True)}">{escape(icon)}</div>'
     st.html(
         f'<div class="gwm-card gwm-icon-card">{ikon}'
         f'<div><div class="gwm-card-title">{escape(title)}</div>'
-        f'<div class="gwm-card-body">{_teks(body)}</div></div></div>'
+        f'<div class="gwm-card-body">{_teks(body)}</div>'
+        + "".join(f'<div class="gwm-kecil">{source_links(nama, url)}</div>' for nama, url in sumber)
+        + "</div></div>"
     )
 
 

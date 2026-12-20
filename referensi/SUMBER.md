@@ -17,7 +17,20 @@ Semua isi folder ini berstatus **perlu dicek tim** sebelum presentasi. Diambil p
 | 2, 4, 6, 15, 24, 30, 48, 60 | Halaman CDC "Milestones by …", bagian *Tips and Activities* |
 | 9, 12, 18, 36 | Buklet CDC *Milestone Moments* (edisi lama, sebelum revisi 2022) dan daftar periksa CDC 2021 |
 
-Situs cdc.gov menolak unduhan otomatis, jadi isinya dibaca dari salinan di restoredcdc.org dan larimer.gov. Kolom `url` menunjuk ke salinan yang benar-benar dibaca. Halaman resminya ada di <https://www.cdc.gov/act-early/milestones/index.html>.
+Situs cdc.gov menolak unduhan otomatis, jadi isinya semula dibaca dari salinan halaman CDC dan dari larimer.gov. Untuk usia 9, 12, 18, dan 36 bulan, kolom `url` menunjuk ke buklet di larimer.gov atau PDF daftar periksa CDC 2021. Untuk usia lainnya, kolom `url` menunjuk ke halaman resmi CDC. Daftar semua usia ada di <https://www.cdc.gov/act-early/milestones/index.html>.
+
+**Perubahan 20 Desember 2026:** tautan ke salinan RestoredCDC (situs arsip pihak ketiga, sering tidak merespons) diganti dengan halaman resmi CDC di bawah ini. Ada 64 baris yang berubah, hanya kolom `url`; isi kegiatan tetap. Karena cdc.gov memblokir akses otomatis, alamatnya dicek lewat rekaman Wayback Machine bulan Desember 2026: kedelapan halaman ada, dan 64 kutipan `teks_asli` ditemukan di halaman yang sesuai.
+
+| Usia (bulan) | Halaman resmi CDC | Jumlah kegiatan |
+| --- | --- | ---: |
+| 2 | <https://www.cdc.gov/act-early/milestones/2-months.html> | 7 |
+| 4 | <https://www.cdc.gov/act-early/milestones/4-months.html> | 8 |
+| 6 | <https://www.cdc.gov/act-early/milestones/6-months.html> | 8 |
+| 15 | <https://www.cdc.gov/act-early/milestones/15-months.html> | 9 |
+| 24 | <https://www.cdc.gov/act-early/milestones/2-years.html> | 8 |
+| 30 | <https://www.cdc.gov/act-early/milestones/30-months.html> | 8 |
+| 48 | <https://www.cdc.gov/act-early/milestones/4-years.html> | 8 |
+| 60 | <https://www.cdc.gov/act-early/milestones/5-years.html> | 8 |
 
 Jika tim menambahkan `data/konten/aktivitas_stimulasi.csv`, isinya didahulukan.
 

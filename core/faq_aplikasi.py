@@ -33,6 +33,11 @@ def app_faq(publik):
          "Anak di bawah 2 tahun diukur berbaring (panjang badan). Mulai 2 tahun, anak diukur berdiri (tinggi badan). "
          "Lepaskan sepatu dan hiasan rambut, lalu pastikan kepala, punggung, dan tumitnya lurus. Pengukuran paling akurat "
          "dilakukan dengan alat ukur standar di posyandu atau puskesmas."),
+        ("Bagaimana lingkar kepala diukur dan dinilai?",
+         "Pakai pita ukur yang tidak melar, lingkarkan di bagian kepala yang paling lebar: di atas alis dan telinga, melewati "
+         "tonjolan belakang kepala. Hasilnya dibandingkan dengan standar WHO menurut umur dan jenis kelamin lewat rumus, bukan "
+         "machine learning. Z-Score −2 sampai +2 termasuk rentang normal. Di luar itu, ukur ulang lalu periksakan ke tenaga "
+         "kesehatan."),
         ("Apa arti Hasil Perkembangan di halaman Milestone?",
          "Hasilnya merangkum checklist yang Parents isi. \"Sesuai usia\" berarti kemampuan usia ini sudah terlihat atau masih "
          "dalam rentang wajar. \"Perlu dipantau\" berarti ada yang belum terlihat, jadi coba kegiatannya dan isi lagi bulan "

@@ -5,6 +5,7 @@
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py imunisasi (jadwal, expander usia, 3 status simpanan, migrasi centang lama, imunisasi kejar, KIPI)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py milestone (checklist CDC, progres, riwayat check-in, kartu dan pop up konsultasi)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py milestone_hasil (tiga tingkat kesimpulan, bantuan per butir, kehilangan kemampuan, data lama)
+    .venv\\Scripts\\python.exe tests/uji_aplikasi.py lingkar_kepala (Z-Score terhadap tabel WHO, wajib diisi, tidak wajar, data lama)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py konteks   (lapisan konteks Wippy: intent, umur, tanpa profil, tawaran)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py darurat   (tanda bahaya lapisan aplikasi: kalimat darurat dan bukan darurat)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py wippy     (halaman chat: urutan jawaban, saran, darurat, privasi)
@@ -24,7 +25,7 @@ from pathlib import Path
 root, part = Path(__file__).resolve().parent.parent, sys.argv[1]
 os.chdir(root); sys.path.insert(0, str(root)); sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
-assert part in ("predict", "pages", "maskot", "imunisasi", "milestone", "konteks", "darurat", "wippy", "info", "pembuka", "beranda", "skenario", "publik", "tampilan", "milestone_hasil"), part
+assert part in ("predict", "pages", "maskot", "imunisasi", "milestone", "konteks", "darurat", "wippy", "info", "pembuka", "beranda", "skenario", "publik", "tampilan", "milestone_hasil", "lingkar_kepala"), part
 os.environ.pop("GWM_PUBLIC_MODE", None)  # uji lain selalu memakai mode lokal
 from unittest.mock import PropertyMock, patch
 from streamlit.runtime.context import ContextProxy
@@ -51,7 +52,8 @@ if part == "predict":
             worst = max(worst, abs(p.who_haz(g, r.umur, r.tinggi) - r.z))
     print("curve round-trip max |dz|", worst); assert worst < 1e-9
     import pandas as pd
-    from core.growth_chart import growth_chart
+    from core.growth_chart import growth_chart, head_chart
+    from core.lingkar_kepala import load_table
     cols = ["umur", "tinggi", "tanggal_teks", "umur_teks", "tinggi_teks", "z_teks"]
     for isi in ([], [[18.0, 76.0, "a", "b", "c", "d"]]):
         for maks in (24, 60):
@@ -63,6 +65,7 @@ if part == "predict":
                 elif isinstance(o, list):
                     for v in o: walk(v)
             walk({k: v for k, v in spec.items() if k != "datasets"})
+            spec = head_chart(load_table()["perempuan"], pd.DataFrame(isi, columns=cols), maks).to_dict(); walk({k: v for k, v in spec.items() if k != "datasets"})
     print("padding grafik ok")
     assert age_parts(date(2026,1,31), date(2026,2,28)) == (0, 28)
     assert age_parts(date(2026,1,31), date(2026,3,1)) == (1, 1)
@@ -583,10 +586,10 @@ elif part == "pages":
     for n_menu, judul in ((2, "Wippy"), (3, "Milestone"), (4, "Imunisasi"), (5, "Parenting Knowledge Hub")):
         ikon(at)[n_menu].click().run(); ok(at, f"menu ke {judul}"); assert f"<h1>{judul}</h1>" in html(at)
         at.switch_page("pages/beranda.py").run()
-    ikon(at)[0].click().run(); ok(at, "menu ke pertumbuhan"); assert len(at.number_input) == 2
+    ikon(at)[0].click().run(); ok(at, "menu ke pertumbuhan"); assert len(at.number_input) == 3
     at.switch_page("pages/pertumbuhan.py").run(); ok(at, "pertumbuhan kosong"); assert "gwm-empty" in html(at)
     def submit(d, h, w=None):
-        at.date_input[0].set_value(d); at.number_input[0].set_value(h); at.number_input[1].set_value(w)
+        at.date_input[0].set_value(d); at.number_input[0].set_value(h); at.number_input[1].set_value(w); at.number_input[2].set_value(47.0)
         next(b for b in at.button if b.label.startswith("Simpan")).click().run()
     def n(): return len(json.loads(storage.DATA_PATH.read_text(encoding="utf-8"))["pengukuran"])
     submit(date.today(), None); ok(at, "tinggi kosong"); assert at.warning and n() == 0
@@ -615,7 +618,7 @@ elif part == "pages":
         assert all(t in kartu for t in ("Artinya", "Saran", "Standar: WHO Child Growth Standards 2006", "bukan diagnosis")) and ("puskesmas" in kartu.split("Standar:")[0]) == (lab != "Normal")
         assert at.toast[0].value == "Tersimpan ✓"
     baris = [h.proto.body for h in at.get("html") if "gwm-baris" in h.proto.body]
-    assert len(baris) == 4 and {b.count("<span>") for b in baris} == {4} and "****" not in [m.value for m in at.markdown]  # judul + 3 data, kolom sama
+    assert len(baris) == 4 and {b.count("<span>") for b in baris} == {5} and "****" not in [m.value for m in at.markdown]  # judul + 3 data, kolom sama
     assert n() == 3 and any("Berat badan hanya dicatat" in c.value for c in at.caption)
     submit(date.today(), 77.0); ok(at, "tanggal ganda"); assert at.warning and n() == 3
     at.radio[0].set_value(60).run(); ok(at, "rentang 60")
@@ -626,7 +629,7 @@ elif part == "pages":
     storage.DATA_PATH.write_text("{rusak", encoding="utf-8")
     at2 = app(); ok(at2, "json rusak"); assert at2.warning
     print([f.name for f in storage.DATA_PATH.parent.iterdir()])
-elif part in ("pembuka", "beranda", "publik", "tampilan", "milestone_hasil"):
+elif part in ("pembuka", "beranda", "publik", "tampilan", "milestone_hasil", "lingkar_kepala"):
     import re
     from html import escape
     from streamlit.testing.v1 import AppTest
@@ -699,7 +702,7 @@ if part == "pembuka":
             assert "gwm-galat" not in html(at) and any("baru mendukung anak usia 0–60 bulan" in i.value for i in at.info) == (bulan > 60), (bulan, hal)
             if hal == "pertumbuhan": assert bool(at.number_input) == (bulan <= 60) and not at.error
     storage.add_measurement(lahir(50), 103.0); at = ke(app(), "pertumbuhan")  # diukur saat umur 50 bulan
-    assert not at.number_input and "gwm-status-label" not in html(at) and "103,0 cm" in html(at) and "Normal" in html(at); print("ok umur di atas 60 bulan")
+    assert not at.number_input and "gwm-status-label" not in html(at) and "<span>103,0</span>" in html(at) and "Normal" in html(at); print("ok umur di atas 60 bulan")
     tmp.write_text(json.dumps({"profil": {"nama": "Budi", "tanggal_lahir": (hari_ini + timedelta(days=9)).isoformat(), "jenis_kelamin": "laki-laki"}, "pengukuran": []}), encoding="utf-8")
     at = app(); assert "Cek tanggal lahirnya" in html(at)
     for hal in semua[1:]: ke(at, hal)
@@ -712,7 +715,7 @@ if part == "pembuka":
     def gagal(data): raise PermissionError("dikunci")
     storage._write = gagal
     baik(at.radio(key="imun_status_IMN01").set_value("sudah").run()); assert at.toast[0].value == ui.GAGAL_SIMPAN and len(at.toast) == 1
-    ke(at, "pertumbuhan"); at.number_input[0].set_value(76.0); baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run()); assert at.toast[0].value == ui.GAGAL_SIMPAN
+    ke(at, "pertumbuhan"); at.number_input[0].set_value(76.0); at.number_input[2].set_value(46.0); baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run()); assert at.toast[0].value == ui.GAGAL_SIMPAN
     ke(at, "profil"); baik(at.button[0].click().run()); assert at.toast[0].value == ui.GAGAL_SIMPAN and tmp.read_bytes() == isi
     storage._write = tulis_asli; print("ok gagal menyimpan")
     asli, konten.KB_PATH = konten.KB_PATH, Path("tidak_ada.csv")
@@ -768,7 +771,7 @@ elif part == "beranda":
 
     # Tanya Wippy: yang dijelaskan pengukuran di kartu hasil, walaupun ada tanggal yang lebih baru
     profil_baru(18); storage.add_measurement(hari_ini, 81.0); at = ke(app(), "pertumbuhan")
-    at.date_input[0].set_value(hari_ini - timedelta(days=100)); at.number_input[0].set_value(66.0); baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run())
+    at.date_input[0].set_value(hari_ini - timedelta(days=100)); at.number_input[0].set_value(66.0); at.number_input[2].set_value(46.0); baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run())
     klik(at, "tanya_wippy"); p = at.session_state["wippy_pesan"]; assert "<h1>Wippy</h1>" in html(at) and [x["jenis"] for x in p] == ["ortu", "konteks"]
     assert ui.format_date(hari_ini - timedelta(days=100)) in p[1]["teks"] and "Sangat pendek" in p[1]["teks"] and p[1]["wajah"] is None
     baik(at.run()); assert len(at.session_state["wippy_pesan"]) == 2
@@ -831,7 +834,7 @@ elif part == "publik":
     def isi(at, nama, bulan, tinggi, dosis):  # lewat halaman, seperti pengunjung sungguhan
         ke(at, "profil"); at.text_input[0].set_value(nama); at.date_input[0].set_value(lahir(bulan)); at.radio[0].set_value("laki-laki")
         baik(at.button[0].click().run()); assert at.toast[0].value == "Tersimpan ✓"
-        ke(at, "pertumbuhan"); at.number_input[0].set_value(tinggi)
+        ke(at, "pertumbuhan"); at.number_input[0].set_value(tinggi); at.number_input[2].set_value(46.5)
         baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run()); assert "gwm-status-label" in html(at)
         ke(at, "imunisasi"); baik(at.radio(key=f"imun_status_{dosis}").set_value("sudah").run())
         ke(at, "milestone"); at.segmented_control(key=f"ms_{bulan}_0").set_value("terlihat")
@@ -977,4 +980,46 @@ elif part == "milestone_hasil":
     asli, konten.AKTIVITAS_PATH = konten.AKTIVITAS_PATH, tmp.parent / "aktivitas_stimulasi.csv"
     konten.AKTIVITAS_PATH.write_text("usia_bulan_min,usia_bulan_max,domain,aktivitas,sumber,url\n12,23,gerak,Kegiatan tim,Tim,https://contoh.test\n", encoding="utf-8-sig")
     s = pk.stimulation(18); assert s[0][konten.DOMAIN["gerak"]] == ["Kegiatan tim"] and len(s[0]) == 4 and s[1][0] == ("Tim", "https://contoh.test"); konten.AKTIVITAS_PATH = asli; print("ok aktivitas tim didahulukan")
+elif part == "lingkar_kepala":
+    import pandas as pd
+    from core import lingkar_kepala as lk, wippy_context as wc
+    from core.growth_chart import head_curves
+    T = lk.load_table(); L, P = "laki-laki", "perempuan"
+    assert all(list(t["Month"]) == list(range(61)) and (t["L"] == 1).all() for t in T.values())
+    # Median dan garis SD dari PDF resmi WHO (hcfa_boys/girls_0_5_zscores.pdf), ditulis tangan di sini sebagai pembanding terpisah
+    for jk, bulan, sd2n, med, sd2 in ((L, 0, 31.9, 34.5, 37.0), (L, 1, 34.9, 37.3, 39.6), (L, 2, 36.8, 39.1, 41.5), (P, 0, 31.5, 33.9, 36.2), (P, 60, 47.1, 49.9, 52.8)):
+        for cm, z in ((sd2n, -2), (med, 0), (sd2, 2)): assert abs(lk.zscore(jk, cm, bulan) - z) < 0.06, (jk, bulan, cm, lk.zscore(jk, cm, bulan))
+    for jk, t in T.items():  # semua kolom SD di tabel kembali ke z-nya (kolomnya dibulatkan 0,1 cm)
+        for r in t.to_dict("records"):
+            for z, k in ((-3, "SD3neg"), (-2, "SD2neg"), (-1, "SD1neg"), (0, "SD0"), (1, "SD1"), (2, "SD2"), (3, "SD3")): assert abs(lk.zscore(jk, r[k], r["Month"]) - z) < 0.051 / (r["M"] * r["S"]), (jk, r["Month"], z)
+        k = head_curves(t, 60); assert set(k["z"]) == {-2, 0, 2} and len(k) == 183 and max(abs(lk.zscore(jk, r.tinggi, r.umur) - r.z) for r in k.itertuples()) < 1e-9
+    m = lambda jk, b: float(T[jk]["M"][b]); assert abs(lk.zscore(L, (m(L, 6) + m(L, 7)) / 2, 6.5)) < 1e-9  # interpolasi
+    assert [lk.category(z) for z in (-2.01, -2, 0, 2, 2.01)] == [lk.DI_BAWAH, lk.NORMAL, lk.NORMAL, lk.NORMAL, lk.DI_ATAS]
+    def ditolak(*a):
+        try: lk.assess(*a); return ""
+        except ValueError as e: return str(e)
+    assert all("salah ukur" in ditolak(L, cm, 548) for cm in (0.0, 30.0, 60.0, 100.0)) and "0–60 bulan" in ditolak(L, 50.0, 1900) and not ditolak(L, 50.0, 1830)
+    assert not re.search("sefali", " ".join(x for v in lk.PESAN.values() for x in v)); print("ok Z-Score cocok dengan tabel WHO, kategori, dan batas tidak wajar")
+
+    def isi(at, tinggi, kepala, hari=0):
+        at.date_input[0].set_value(hari_ini - timedelta(days=hari)); at.number_input[0].set_value(tinggi); at.number_input[2].set_value(kepala)
+        return baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run())
+    def kartu(at): return [h.proto.body for h in at.get("html") if "gwm-status-label" in h.proto.body]
+    profil_baru(18); tmp.write_text(json.dumps({**simpanan(), "pengukuran": [{"id": "a", "tanggal": (hari_ini - timedelta(days=90)).isoformat(), "tinggi_cm": 78.0, "berat_kg": 9.5}]}), encoding="utf-8")
+    at = ke(app(), "pertumbuhan"); assert len(kartu(at)) == 1 and "<span>–</span>" in html(at) and {"Grafik pertumbuhan", "Grafik lingkar kepala"} <= {h.value for h in at.header}
+    assert "lingkar kepala" not in next(h.proto.body for h in app().get("html") if "gwm-dasbor-nama" in h.proto.body); print("ok data lama tanpa lingkar kepala")
+    jumlah = lambda: len(simpanan()["pengukuran"])
+    assert "alis" in " ".join(c.value for c in at.caption) and lk.WAJIB_LINGKAR_KEPALA is True
+    isi(at, 81.0, None); assert "Lingkar kepala belum diisi" in at.warning[0].value and jumlah() == 1
+    isi(at, 81.0, 20.0); assert "salah ukur" in at.warning[0].value and jumlah() == 1; print("ok wajib diisi dan ukuran tidak wajar ditolak")
+    for hari, cm, label, aman in ((2, 47.4, "Dalam rentang normal", 1), (1, 43.5, "Di bawah rentang normal", 0), (0, 51.5, "Di atas rentang normal", 0)):
+        isi(at, 81.0, cm, hari); k = kartu(at); assert len(k) == 2 and label in k[1] and "bukan model machine learning" in k[1] and "bukan diagnosis" in k[1] and "gwm-maskot" not in k[1] and "#F9DEDA" not in k[1], label
+        assert ("puskesmas" in k[1].split("Z-Score")[0]) == (not aman)
+        import streamlit as st; st.session_state.pop(storage.SESSION_KEY, None)  # di luar halaman, salinan data di sini tidak ikut diperbarui
+        j = wc.answer("hasil pertumbuhan anakku", storage.get_profile(), [x for x in storage.get_measurements() if x["tanggal"] == hari_ini - timedelta(days=hari)], {})
+        assert f"Lingkar kepala: {ui.format_number(cm)} cm, {label.lower()}" in j["teks"] and (j["wajah"] is None) == (not aman)
+    assert jumlah() == 4 and "51,5<br>di atas" in html(at) and "43,5<br>di bawah" in html(at) and "47,4<br>normal" in html(at)
+    assert "lingkar kepala di atas rentang normal" in next(h.proto.body for h in app().get("html") if "gwm-dasbor-nama" in h.proto.body); print("ok kartu hasil, riwayat, Beranda, dan Wippy")
+    lk.WAJIB_LINGKAR_KEPALA = False; at = ke(app(), "pertumbuhan"); isi(at, 80.0, None, 30); assert jumlah() == 5 and at.toast[0].value == "Tersimpan ✓"; lk.WAJIB_LINGKAR_KEPALA = True; print("ok satu konstanta untuk wajib atau opsional")
+    storage.save_profile("Budi", lahir(4), "laki-laki"); at = ke(app(), "pertumbuhan"); assert "gwm-galat" not in html(at) and at.warning; print("ok riwayat yang menjadi tidak wajar setelah profil diubah")
 print("LULUS", part)

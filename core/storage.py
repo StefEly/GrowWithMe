@@ -6,7 +6,8 @@ Mode publik (lihat public_mode()): hanya st.session_state, terpisah per pengunju
 Isi file:
 {
   "profil": {"nama": str, "tanggal_lahir": "YYYY-MM-DD", "jenis_kelamin": "laki-laki" | "perempuan"} | null,
-  "pengukuran": [{"id": str, "tanggal": "YYYY-MM-DD", "tinggi_cm": float, "berat_kg": float | null}],
+  "pengukuran": [{"id": str, "tanggal": "YYYY-MM-DD", "tinggi_cm": float, "berat_kg": float | null,
+                  "lingkar_kepala_cm": float | null}],
   "imunisasi": {"<id dosis, misalnya IMN01>": {"status": "sudah" | "belum", "tanggal": "YYYY-MM-DD" | null}},
   "milestone": {
     "checklist": {"<usia kelompok, misalnya 18>": {"<teks milestone>": "terlihat" | "belum" | "hilang"}},
@@ -15,7 +16,7 @@ Isi file:
 }
 
 Dosis yang belum diisi orang tua ("Belum tercatat") tidak ada di "imunisasi"; milestone yang belum diisi tidak ada
-di "checklist". Kompatibel dengan file lama: field yang tidak ada dianggap kosong, dan catatan imunisasi tanpa
+di "checklist"; pengukuran lama tidak punya "lingkar_kepala_cm". Kompatibel dengan file lama: field yang tidak ada dianggap kosong, dan catatan imunisasi tanpa
 "status" (dulu berupa centang) dibaca sebagai "sudah".
 
 "hasil" adalah kesimpulan saat check-in itu disimpan (lihat core/perkembangan.py), hanya untuk riwayat; check-in lama
@@ -143,17 +144,18 @@ def save_profile(nama, tanggal_lahir, jenis_kelamin):
 
 def get_measurements():
     """Riwayat pengukuran (tanggal sebagai date), urut dari yang paling lama."""
-    rows = [{**m, "tanggal": date.fromisoformat(m["tanggal"])} for m in _data()["pengukuran"]]
+    rows = [{"lingkar_kepala_cm": None, **m, "tanggal": date.fromisoformat(m["tanggal"])} for m in _data()["pengukuran"]]
     return sorted(rows, key=lambda m: m["tanggal"])
 
 
-def add_measurement(tanggal, tinggi_cm, berat_kg=None):
+def add_measurement(tanggal, tinggi_cm, berat_kg=None, lingkar_kepala_cm=None):
     data = _read()
     baru = {
         "id": uuid.uuid4().hex,
         "tanggal": tanggal.isoformat(),
         "tinggi_cm": tinggi_cm,
         "berat_kg": berat_kg,
+        "lingkar_kepala_cm": lingkar_kepala_cm,
     }
     data["pengukuran"].append(baru)
     _write(data)

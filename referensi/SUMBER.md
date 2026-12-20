@@ -20,3 +20,14 @@ Semua isi folder ini berstatus **perlu dicek tim** sebelum presentasi. Diambil p
 Situs cdc.gov menolak unduhan otomatis, jadi isinya dibaca dari salinan di restoredcdc.org dan larimer.gov. Kolom `url` menunjuk ke salinan yang benar-benar dibaca. Halaman resminya ada di <https://www.cdc.gov/act-early/milestones/index.html>.
 
 Jika tim menambahkan `data/konten/aktivitas_stimulasi.csv`, isinya didahulukan.
+
+## `who_hcfa_0_5_lms.csv`
+
+Parameter LMS dan garis SD lingkar kepala menurut umur, 0–60 bulan, laki-laki (`boys`) dan perempuan (`girls`). Sumber: [WHO Child Growth Standards, head circumference-for-age](https://www.who.int/tools/child-growth-standards/standards/head-circumference-for-age), berkas Excel "Birth to 5 years (z-scores)":
+
+- <https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/head-circumference-for-age/hcfa-boys-0-5-zscores.xlsx>
+- <https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/head-circumference-for-age/hcfa-girls-0-5-zscores.xlsx>
+
+Kolomnya hanya digabung dan diberi kolom `sex`; angkanya tidak diubah. Sudah dicek: median saat lahir 34,5 cm (laki-laki) dan 33,9 cm (perempuan), serta 610 nilai hasil rumus LMS cocok dengan kolom SD (selisih di bawah 0,05 cm, yaitu pembulatan). Umur di antara dua bulan dihitung dengan interpolasi linear; dibandingkan dengan tabel harian WHO, selisih mediannya paling besar 0,13 cm.
+
+Hak cipta tabel ada pada WHO. Syarat pemakaiannya mengikuti [kebijakan WHO](https://www.who.int/about/policies/publishing/copyright). **Perlu dicek tim** sebelum aplikasi dipakai di luar tugas kuliah.

@@ -20,7 +20,7 @@ TOAST = "gwm_kenalan_toast"
 
 # (ikon, warna latar ikon, nama, penjelasan)
 FITUR = [
-    ("📏", "#E3F0E3", "Pertumbuhan", "Catat tinggi badan dan lihat hasilnya di grafik standar WHO."),
+    ("📏", "#E3F0E3", "Pertumbuhan", "Catat tinggi badan dan lingkar kepala, lalu lihat grafik standar WHO."),
     ("🧩", "#FBE3D3", "Milestone", "Amati kemampuan si kecil sesuai usianya."),
     ("💉", "#E2ECF8", "Imunisasi", "Lihat jadwal dan catat dosis yang sudah diberikan."),
     ("💬", "#FBE3D3", "Wippy", "Teman bertanya seputar tumbuh kembang anak."),

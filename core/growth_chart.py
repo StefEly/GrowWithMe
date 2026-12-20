@@ -1,4 +1,4 @@
-"""Grafik tinggi menurut umur: kurva WHO dan riwayat pengukuran anak."""
+"""Grafik tinggi dan lingkar kepala menurut umur: kurva WHO dan riwayat pengukuran anak."""
 
 import altair as alt
 import pandas as pd
@@ -9,6 +9,11 @@ GARIS_WHO = [
     (0, "0 (median)", "#1F7A45", [1, 0]),
     (-2, "−2", "#CF8300", [1, 0]),
     (-3, "−3", "#B03A3A", [1, 0]),
+]
+GARIS_KEPALA = [
+    (2, "+2", "#CF8300", [1, 0]),
+    (0, "0 (median)", "#1F7A45", [1, 0]),
+    (-2, "−2", "#CF8300", [1, 0]),
 ]
 
 
@@ -35,14 +40,32 @@ def who_curves(lms_tables, jenis_kelamin, umur_maks):
     return pd.DataFrame(rows)
 
 
+def head_curves(tabel, umur_maks):
+    """Kurva lingkar kepala dari tabel LMS WHO (L = 1). tabel: load_table()[jenis kelamin] di core/lingkar_kepala.py."""
+    return pd.DataFrame([
+        {"umur": bulan, "ukuran": "kepala", "z": z, "garis": label, "tinggi": m * (1 + z * s),
+         "umur_teks": f"{bulan:.0f} bulan", "tinggi_teks": f"{m * (1 + z * s):.1f} cm".replace(".", ",")}
+        for bulan, m, s in zip(tabel["Month"], tabel["M"], tabel["S"]) if bulan <= umur_maks
+        for z, label, _, _ in GARIS_KEPALA
+    ])
+
+
 def growth_chart(lms_tables, jenis_kelamin, titik, umur_maks=60):
     """titik: DataFrame kolom umur (bulan, desimal), tinggi, dan teks tooltip."""
-    kurva = who_curves(lms_tables, jenis_kelamin, umur_maks)
-    label = [g[1] for g in GARIS_WHO]
+    return _grafik(who_curves(lms_tables, jenis_kelamin, umur_maks), GARIS_WHO, titik, umur_maks, "Tinggi/panjang", 3)
+
+
+def head_chart(tabel, titik, umur_maks=60):
+    """Sama dengan growth_chart(), untuk lingkar kepala. Kolom "tinggi" di titik berisi lingkar kepala (cm)."""
+    return _grafik(head_curves(tabel, umur_maks), GARIS_KEPALA, titik, umur_maks, "Lingkar kepala", 1.5)
+
+
+def _grafik(kurva, garis_who, titik, umur_maks, nama_ukuran, jarak_y):
+    label = [g[1] for g in garis_who]
 
     titik = titik[titik["umur"] <= umur_maks]
-    y_min = min([kurva["tinggi"].min(), *titik["tinggi"]]) - 3
-    y_max = max([kurva["tinggi"].max(), *titik["tinggi"]]) + 3
+    y_min = min([kurva["tinggi"].min(), *titik["tinggi"]]) - jarak_y
+    y_max = max([kurva["tinggi"].max(), *titik["tinggi"]]) + jarak_y
 
     x = alt.X("umur:Q", title="Umur (bulan)",
               # ruang kosong di kanan untuk label garis
@@ -62,9 +85,9 @@ def growth_chart(lms_tables, jenis_kelamin, titik, umur_maks=60):
         .encode(
             x=x, y=y, detail="ukuran:N",
             color=alt.Color("garis:N", legend=None,
-                            scale=alt.Scale(domain=label, range=[g[2] for g in GARIS_WHO])),
+                            scale=alt.Scale(domain=label, range=[g[2] for g in garis_who])),
             strokeDash=alt.StrokeDash("garis:N", legend=None,
-                                      scale=alt.Scale(domain=label, range=[g[3] for g in GARIS_WHO])),
+                                      scale=alt.Scale(domain=label, range=[g[3] for g in garis_who])),
         )
     )
     nama_garis = (
@@ -78,7 +101,7 @@ def growth_chart(lms_tables, jenis_kelamin, titik, umur_maks=60):
         .mark_point(filled=True, size=90, opacity=0)
         .encode(x=x, y=y, tooltip=[alt.Tooltip("garis:N", title="Garis WHO"),
                                    alt.Tooltip("umur_teks:N", title="Umur"),
-                                   alt.Tooltip("tinggi_teks:N", title="Tinggi/panjang")])
+                                   alt.Tooltip("tinggi_teks:N", title=nama_ukuran)])
     )
     lapisan = [area, garis, nama_garis, sasaran_hover]
     if not titik.empty:
@@ -86,7 +109,7 @@ def growth_chart(lms_tables, jenis_kelamin, titik, umur_maks=60):
             x=x, y=y,
             tooltip=[alt.Tooltip("tanggal_teks:N", title="Tanggal"),
                      alt.Tooltip("umur_teks:N", title="Umur"),
-                     alt.Tooltip("tinggi_teks:N", title="Tinggi/panjang"),
+                     alt.Tooltip("tinggi_teks:N", title=nama_ukuran),
                      alt.Tooltip("z_teks:N", title="Z-Score WHO")],
         )
         lapisan += [

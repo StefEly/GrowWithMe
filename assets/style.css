@@ -146,6 +146,7 @@ h3 { font-size: var(--teks-kartu) !important; }
 .st-key-kartu_checklist,
 .st-key-hasil_beranda,
 .st-key-kartu_grafik,
+.st-key-kartu_grafik_kepala,
 [class*="st-key-imun_dosis_"],
 .st-key-riwayat {
   background: #FFFFFF;
@@ -714,7 +715,7 @@ h3 { font-size: var(--teks-kartu) !important; }
 .st-key-riwayat { --lebar-hapus: 2.6rem; padding: 0.4rem 0.5rem 0.4rem 1rem; }
 .gwm-baris {
   display: grid;
-  grid-template-columns: 2.3fr 1.6fr 1.5fr 1.9fr;
+  grid-template-columns: 1.6fr 1.3fr 1.2fr 1.5fr 1.6fr;
   align-items: center;
   column-gap: var(--jarak-2);
   font-size: 0.82rem;

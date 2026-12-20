@@ -14,6 +14,7 @@ from chatbot.chatbot import preprocess
 from core.immunization import (
     BELUM_TERCATAT, BULAN_INI, SUDAH, TINDAK_LANJUT, dose_name, dose_status, load_risks, load_schedule, next_doses,
 )
+from core import lingkar_kepala
 from core.konten import load_activities, load_milestones, milestone_for_age, milestone_progress
 from core.models import predict_growth
 from core.ui import age_parts, date_at_age, format_age, format_date, format_number
@@ -36,7 +37,7 @@ MATERI = {"imunisasi_penting": "RISK018", "tentang_milestone": "RISK023"}
 # Cara memakai aplikasi (bukan klaim medis)
 PANDUAN = {
     "panduan_pertumbuhan": (
-        "Buka halaman Tumbuh, isi tanggal pengukuran dan tinggi/panjang badan, lalu tekan \"Simpan dan lihat hasil\". "
+        "Buka halaman Tumbuh, isi tanggal pengukuran, tinggi/panjang badan, dan lingkar kepala, lalu tekan \"Simpan dan lihat hasil\". "
         "Status, grafik, dan riwayatnya muncul di bawah formulir. Untuk memperbaiki data, hapus dulu yang lama "
         "lewat tombol 🗑️ di riwayat, lalu isi ulang.",
         KE_PERTUMBUHAN,
@@ -199,6 +200,20 @@ def _tanpa_profil():
     )
 
 
+def _kalimat_kepala(d, m):
+    """Hasil lingkar kepala untuk pengukuran m, atau "" jika tidak diukur."""
+    cm = m.get("lingkar_kepala_cm")
+    if cm is None:
+        return ""
+    awal = f"\n\nLingkar kepala: {format_number(cm)} cm"
+    try:
+        k = lingkar_kepala.assess(d["jenis_kelamin"], cm, (m["tanggal"] - d["lahir"]).days)
+    except ValueError as e:
+        return f"{awal}. {e}"
+    return f"{awal}, {k['kategori']} menurut standar WHO. {k['arti']}" + (
+        f" {k['saran']}" if k["kategori"] != lingkar_kepala.NORMAL else "")
+
+
 def _hasil_pertumbuhan(d):
     if not d["pengukuran"]:
         return _jawaban(
@@ -220,13 +235,14 @@ def _hasil_pertumbuhan(d):
     if not hasil["sesuai_who"]:
         teks += (f"\n\nMenurut rumus WHO, hasilnya: {STATUS_INFO[hasil['status_who']]['label'].split(' (')[0]}. "
                  "Karena berbeda dari hasil model, sebaiknya ukur ulang dan tanyakan ke tenaga kesehatan.")
-    teks += f"\n\n{materi['penjelasan_risiko']}"
+    kepala = _kalimat_kepala(d, m)
+    teks += f"{kepala}\n\n{materi['penjelasan_risiko']}"
     if not normal:
         teks += f"\n\n{materi['langkah_selanjutnya']}"
     return _jawaban(
         teks, catatan=DISCLAIMER, ajakan=f"Mau lihat milestone untuk umur {d['nama']} sekarang?",
         sumber=[(materi["sumber"], materi["url"])], tautan=[KE_PERTUMBUHAN],
-        tawaran=(MILESTONE, None), wajah="wajah_senyum" if normal else None,
+        tawaran=(MILESTONE, None), wajah="wajah_senyum" if normal and lingkar_kepala.PERIKSA not in kepala else None,
     )
 
 

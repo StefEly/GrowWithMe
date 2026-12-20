@@ -15,7 +15,7 @@ from core.ui import (
 
 # (kunci CSS, ikon, judul, keterangan, halaman tujuan)
 MENU = [
-    ("pertumbuhan", "📏", "Pertumbuhan", "Pantau tinggi badan", "pages/pertumbuhan.py"),
+    ("pertumbuhan", "📏", "Pertumbuhan", "Tinggi dan lingkar kepala", "pages/pertumbuhan.py"),
     ("profil", "👶", "Profil", "Data si kecil", "pages/profil.py"),
     ("wippy", "🐻", "Tanya Wippy", "Teman bertanya", "pages/wippy.py"),
     ("milestone", "🧩", "Milestone", "Cek kemampuan", "pages/milestone.py"),

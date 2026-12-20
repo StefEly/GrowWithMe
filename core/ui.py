@@ -25,6 +25,9 @@ STATUS_COLORS = {
     "Normal": ("#E3F0E3", "#2F6B45"),
     "Stunted": ("#FCE6CF", "#8F4A05"),
     "Severely Stunted": ("#F9DEDA", "#8F352D"),
+    # Lingkar kepala (core/lingkar_kepala.py); di luar rentang tidak memakai merah
+    "kepala_normal": ("#E3F0E3", "#2F6B45"),
+    "kepala_luar": ("#FCE6CF", "#8F4A05"),
 }
 
 CATEGORY_COLORS = {
@@ -330,13 +333,13 @@ def notice_card(key, ikon, judul, teks="", tombol="Baca selengkapnya", daftar=()
 def history_header():
     """Baris judul tabel riwayat; kolomnya sama dengan history_row()."""
     with st.container(key="riwayat_kepala"):
-        st.html('<div class="gwm-baris"><span>Tanggal</span><span>Tinggi</span><span>Berat</span><span>Status</span></div>')
+        st.html('<div class="gwm-baris"><span>Tanggal</span><span>Tinggi (cm)</span><span>Berat (kg)</span><span>Kepala (cm)</span><span>Status tinggi</span></div>')
 
 
 def history_row(id_baris, sel):
     """Satu baris riwayat dengan tombol hapus. Mengembalikan True saat tombol hapus ditekan."""
     with st.container(key=f"riwayat_baris_{id_baris}", horizontal=True, wrap=False, vertical_alignment="center", gap=None):
-        st.html(f'<div class="gwm-baris">{"".join(f"<span>{escape(s)}</span>" for s in sel)}</div>')
+        st.html(f'<div class="gwm-baris">{"".join(f"<span>{_teks(s)}</span>" for s in sel)}</div>')
         return st.button("🗑️", key=f"hapus_{id_baris}", help="Hapus pengukuran ini")
 
 

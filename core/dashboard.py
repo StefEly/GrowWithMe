@@ -1,6 +1,6 @@
 """Ringkasan profil aktif untuk Beranda dan aturan pemicu kartu "Perlu diperhatikan" (berbasis aturan)."""
 
-from core import storage
+from core import lingkar_kepala, storage
 from core.immunization import (
     BULAN_INI, SUDAH, TINDAK_LANJUT, dose_name, dose_status, load_schedule, next_doses,
 )
@@ -30,9 +30,16 @@ def _pertumbuhan(profil, pengukuran):
     if not pengukuran:
         return "Belum ada pengukuran", "Catat tinggi badan di halaman Tumbuh.", None
     m = pengukuran[-1]
+    umur_hari = (m["tanggal"] - profil["tanggal_lahir"]).days
     tanggal = f"Diukur {format_date(m['tanggal'])}"
+    if m["lingkar_kepala_cm"] is not None:
+        try:
+            kepala = lingkar_kepala.assess(profil["jenis_kelamin"], m["lingkar_kepala_cm"], umur_hari)
+            tanggal += f" · lingkar kepala {kepala['kategori']}"
+        except ValueError:  # halaman Tumbuh menampilkan masalahnya
+            pass
     try:
-        hasil = predict_growth(profil["jenis_kelamin"], m["tinggi_cm"], (m["tanggal"] - profil["tanggal_lahir"]).days)
+        hasil = predict_growth(profil["jenis_kelamin"], m["tinggi_cm"], umur_hari)
     except ValueError:  # misalnya tanggal lahir di profil diubah; lihat catatan di pages/pertumbuhan.py
         return "Hasil belum bisa dihitung", f"{tanggal}. Cek datanya di halaman Tumbuh.", None
     return hasil["status_label"].split(" (")[0], tanggal, hasil["status"]

@@ -253,6 +253,9 @@ Rekomendasi WHO digunakan sebagai referensi. Jadwal yang ditampilkan di aplikasi
 - **Materi lain:** RISK020 dan RISK021 di expander untuk umur sesuai kolom usianya; KIPI di expander bawah (RISK010 bergaya peringatan, tanpa maskot). Kalimat yang menyebut "pengingat aplikasi" disembunyikan karena fiturnya belum ada.
 - Volume dosis tidak ditampilkan. Cara pemberian hanya "tetes" atau "suntik".
 - **Opsional:** `data/konten/vaksin_deskripsi.csv` (kolom: vaksin, deskripsi_singkat, sumber). Jika ada, deskripsi tampil di bawah nama vaksin; dosis "(booster)" memakai deskripsi vaksin dasarnya. **File ini belum dibuat.**
+- **Keterbatasan jadwal:** data mengikuti Kepmenkes 1098/2024 dan **belum diperbarui** terhadap keputusan terbaru. Sumber tidak resmi (artikel blog; hasil pencarian Pasal.id) menyebut Kepmenkes HK.01.07/MENKES/1450/2026 mengganti DPT-HB-Hib usia 2, 3, 4 bulan dengan heksavalen dan menghapus IPV terpisah usia 4 dan 9 bulan. Dokumen resminya belum bisa dibuka (JDIH 503 pada 20 Desember 2026): **Perlu diverifikasi tim** sebelum data diubah. Yang mungkin terdampak: IMN04, IMN08, IMN12, IMN13, IMN17.
+- **Info heksavalen:** kartu netral di atas "Jadwal per usia" (teks dan dua sumber Kemenkes di `pages/imunisasi.py`), juga disebut di FAQ aplikasi. Hanya info: data jadwal dan aturan status tidak berubah, jadi anak yang mendapat heksavalen tetap dicatat per dosis DPT-HB-Hib dan IPV.
+- **Petunjuk tautan:** `source_links()` di `core/ui.py` menambahkan teks kecil di bawah tautan ke `jdih.kemkes.go.id` dan `regulasi.bkpk.kemkes.go.id`, di semua halaman, karena situs itu tidak bisa dibuka saat dicek (20 Desember 2026).
 - **Perlu diverifikasi:** kecocokan 21 dosis dengan dokumen Kepmenkes 1098/2024 dan perubahannya (catatan RISK019 menyebut Kepmenkes 35/2025); pedoman KIPI yang dirujuk berasal dari 2005; isi folder `Dataset/raw_data/Immunization/`.
 
 ### Fitur 3: Milestone Perkembangan & Pemantauan Pertumbuhan
@@ -297,7 +300,7 @@ Berbasis aturan (bukan ML).
 - **Catatan metodologi:** CDC menganjurkan bertindak jika ada milestone yang belum tercapai. Tingkat "Perlu dipantau" lebih longgar dari itu, sehingga aplikasi selalu menambahkan bahwa orang tua yang khawatir tidak perlu menunggu.
 - Catatan lama yang tidak diperbarui (masih "belum" di kelompok usia sebelumnya) ikut memicu konsultasi, kecuali kemampuan yang sama sudah ditandai terlihat di kelompok yang lebih tua.
 - Pilihan "Dulu sudah bisa, sekarang tidak lagi" disimpan sebagai `"hilang"`. Riwayat check-in menyimpan `hasil` saat itu; check-in lama tidak memilikinya.
-- `stimulasi_milestone.csv`: 98 kegiatan dari saran CDC; kutipan aslinya dicocokkan dengan dokumen sumber, tetapi terjemahan dan pembagian domain dibuat asisten AI: **Perlu diverifikasi**. Usia 9, 12, 18, dan 36 bulan memakai buklet CDC edisi lama dan daftar periksa 2021.
+- `stimulasi_milestone.csv` (tautan RestoredCDC diganti halaman resmi cdc.gov pada 20 Desember 2026, lihat `SUMBER.md`): 98 kegiatan dari saran CDC; kutipan aslinya dicocokkan dengan dokumen sumber, tetapi terjemahan dan pembagian domain dibuat asisten AI: **Perlu diverifikasi**. Usia 9, 12, 18, dan 36 bulan memakai buklet CDC edisi lama dan daftar periksa 2021.
 
 **C. Rekomendasi Artikel Edukasi — Belum dimulai**
 

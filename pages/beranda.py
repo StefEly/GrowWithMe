@@ -57,7 +57,8 @@ st.session_state.pop("ms_tab", None)  # menu Milestone membuka tab Checklist
 age_limit_info(profil, "Prediksi pertumbuhan dinonaktifkan; catatan yang sudah ada tetap bisa dilihat.")
 
 baris, perhatian = summary(profil, hari_ini)
-child_dashboard(profil["nama"], format_age(profil["tanggal_lahir"], hari_ini), baris)
+child_dashboard(profil["nama"], format_age(profil["tanggal_lahir"], hari_ini), baris,
+                storage.get_photo(storage.active_id()))
 
 hasil = development(profil, hari_ini)
 if hasil and development_card(development_text(hasil), hasil["tingkat"]):

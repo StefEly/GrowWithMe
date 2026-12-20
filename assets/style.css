@@ -196,6 +196,7 @@ h3 { font-size: var(--teks-kartu) !important; }
   border-radius: 50%;
   font-size: 1.4rem;
 }
+.gwm-foto { object-fit: cover; background: #E3F0E3; }
 .gwm-empty {
   display: flex;
   flex-direction: column;
@@ -379,6 +380,8 @@ h3 { font-size: var(--teks-kartu) !important; }
 
 /* ---------- Beranda: ringkasan anak ---------- */
 .gwm-dasbor-nama { font-size: 1.5rem; line-height: 1.25; overflow-wrap: anywhere; }
+.gwm-dasbor-kepala { display: flex; align-items: center; gap: var(--jarak-3); }
+.gwm-dasbor-kepala > div { min-width: 0; }
 .gwm-dasbor-baris {
   display: flex;
   align-items: flex-start;
@@ -599,6 +602,12 @@ h3 { font-size: var(--teks-kartu) !important; }
 [data-testid="stFormSubmitButton"] button,
 [data-testid="stButton"] button[kind="primary"] { min-height: 2.9rem; }
 
+/* Teks bawaan pengunggah berbahasa Inggris; batas ukuran dan jenis file sudah ada di keterangan di bawahnya */
+[data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
+[data-testid="stFileUploaderDropzone"] > span button p { font-size: 0; }
+[data-testid="stFileUploaderDropzone"] > span button p::after { content: "Pilih foto"; font-size: var(--teks-isi); }
+.gwm-pratinjau { display: flex; align-items: center; gap: var(--jarak-3); color: var(--warna-caption); font-size: 0.88rem; }
+
 /* ---------- Kolom tetap berjajar di layar sempit ---------- */
 .st-key-menu [data-testid="stHorizontalBlock"] {
   flex-wrap: nowrap;
@@ -664,6 +673,19 @@ h3 { font-size: var(--teks-kartu) !important; }
   scroll-initial-target: nearest; /* tab aktif langsung terlihat saat halaman dibuka (browser baru) */
 }
 [data-testid="stButtonGroup"] [data-variant="pills"][aria-checked="true"] p { color: #FFFFFF; }
+/* Foto anak (atau emoji) di depan namanya; gambarnya diisi child_picker() di core/ui.py */
+.st-key-pilih_anak [data-variant="pills"] { padding-left: 0.4rem; }
+.st-key-pilih_anak [data-variant="pills"] p { display: flex; align-items: center; gap: var(--jarak-2); }
+.st-key-pilih_anak [data-variant="pills"] p::before {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: #E3F0E3 center / cover no-repeat;
+  font-size: 1rem;
+  line-height: 1.8rem;
+  text-align: center;
+}
 .st-key-chipkat_perkembangan button { background: #FBE3D3; }
 .st-key-chipkat_imunisasi button { background: #E2ECF8; }
 .st-key-chipkat_kesehatan button { background: #FBF1D6; }

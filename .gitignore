@@ -10,6 +10,7 @@ __pycache__/
 .streamlit/secrets.toml
 data/profil.json
 data/profil.tmp
+data/foto/
 data/profil.rusak-*.json
 data/profil.sebelum-multi-anak*.json
 

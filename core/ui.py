@@ -160,14 +160,23 @@ def empty_card(title, body):
     )
 
 
-def icon_card(icon, title, body, color=CATEGORY_COLORS["Pertumbuhan"]):
-    """Kartu putih dengan ikon di lingkaran pastel, judul, dan deskripsi."""
+def icon_card(icon, title, body, color=CATEGORY_COLORS["Pertumbuhan"], gambar=""):
+    """Kartu putih dengan ikon di lingkaran pastel, judul, dan deskripsi. gambar: HTML photo_html() pengganti ikon."""
+    ikon = gambar or f'<div class="gwm-icon" style="background:{escape(color, quote=True)}">{escape(icon)}</div>'
     st.html(
-        f'<div class="gwm-card gwm-icon-card">'
-        f'<div class="gwm-icon" style="background:{escape(color, quote=True)}">{escape(icon)}</div>'
+        f'<div class="gwm-card gwm-icon-card">{ikon}'
         f'<div><div class="gwm-card-title">{escape(title)}</div>'
         f'<div class="gwm-card-body">{_teks(body)}</div></div></div>'
     )
+
+
+def _foto_uri(isi):
+    return f"data:image/jpeg;base64,{base64.b64encode(isi).decode()}"
+
+
+def photo_html(isi, nama):
+    """Foto profil bulat seukuran ikon kartu, atau "" jika isi=None. isi: JPEG dari storage.get_photo()."""
+    return f'<img class="gwm-icon gwm-foto" src="{_foto_uri(isi)}" alt="{escape(f"Foto {nama}", quote=True)}">' if isi else ""
 
 
 def child_label(anak, hari_ini):
@@ -189,6 +198,13 @@ def child_picker():
         format_func=lambda i: child_label(anak[i], date.today()),
         on_change=lambda: storage.set_active(st.session_state["pilih_anak"]),
     )
+    # Foto atau emoji di depan nama, lewat CSS karena label pilihan hanya menerima teks
+    gaya = ""
+    for i, id_anak in enumerate(anak, 1):
+        foto = storage.get_photo(id_anak)
+        isi = f'content: ""; background-image: url("{_foto_uri(foto)}")' if foto else 'content: "👶"'
+        gaya += f'.st-key-pilih_anak button:nth-of-type({i}) p::before {{ {isi}; }} '
+    st.html(f"<style>{gaya}</style>")
 
 
 def category_chips(kategori):
@@ -559,8 +575,8 @@ def text_card(judul, bagian, sumber=()):
     st.html(f'<div class="gwm-card gwm-risiko"><div class="gwm-card-title">{escape(judul)}</div>{isi}</div>')
 
 
-def child_dashboard(nama, umur, baris):
-    """Kartu anak di Beranda. baris: [(ikon, warna ikon, judul, isi, keterangan)]."""
+def child_dashboard(nama, umur, baris, foto=None):
+    """Kartu anak di Beranda. foto: isi JPEG atau None; baris: [(ikon, warna ikon, judul, isi, keterangan)]."""
     isi = "".join(
         f'<div class="gwm-dasbor-baris"><div class="gwm-icon" aria-hidden="true" style="background:{warna}">{ikon}</div>'
         f'<div><div class="gwm-kecil">{escape(judul)}</div><b>{escape(teks)}</b>'
@@ -568,8 +584,9 @@ def child_dashboard(nama, umur, baris):
         for ikon, warna, judul, teks, ket in baris
     )
     st.html(
-        f'<div class="gwm-card gwm-dasbor"><div class="gwm-dasbor-nama">Halo, {escape(nama)}! 👋</div>'
-        f'<div class="gwm-card-body">Umur hari ini: <b>{escape(umur)}</b></div>{isi}</div>'
+        f'<div class="gwm-card gwm-dasbor"><div class="gwm-dasbor-kepala">{photo_html(foto, nama)}'
+        f'<div><div class="gwm-dasbor-nama">Halo, {escape(nama)}! 👋</div>'
+        f'<div class="gwm-card-body">Umur hari ini: <b>{escape(umur)}</b></div></div></div>{isi}</div>'
     )
 
 

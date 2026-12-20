@@ -13,6 +13,7 @@ Isi file (versi 2, paling banyak MAKS_ANAK anak):
 Data satu anak:
 {
   "id": str,
+  "foto": "<nama file di data/foto/>" | null,
   "profil": {"nama": str, "tanggal_lahir": "YYYY-MM-DD", "jenis_kelamin": "laki-laki" | "perempuan"} | null,
   "pengukuran": [{"id": str, "tanggal": "YYYY-MM-DD", "tinggi_cm": float, "berat_kg": float | null,
                   "lingkar_kepala_cm": float | null}],
@@ -22,6 +23,9 @@ Data satu anak:
     "riwayat": [{"tanggal": "YYYY-MM-DD", "usia_bulan": int, "terlihat": int, "belum": int, "total": int, "hasil": str}]
   }
 }
+
+Foto profil (JPEG kecil dari core/foto.py) disimpan terpisah: data/foto/<id anak>.jpg dalam mode lokal, atau
+st.session_state[FOTO_KEY] dalam mode publik.
 
 Dosis yang belum diisi orang tua ("Belum tercatat") tidak ada di "imunisasi"; milestone yang belum diisi tidak ada
 di "checklist"; pengukuran lama tidak punya "lingkar_kepala_cm". Kompatibel dengan file lama: field yang tidak ada
@@ -53,10 +57,11 @@ import streamlit as st
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "profil.json"
 SESSION_KEY = "gwm_data"
+FOTO_KEY = "gwm_foto"  # {id anak: isi JPEG}, hanya mode publik
 MAKS_ANAK = 5
 ID_LAMA = "anak-1"  # id untuk file versi 1; harus tetap, karena file itu bisa dibaca berkali-kali sebelum ditulis ulang
 # Keadaan halaman yang berisi data anak tertentu, dibuang saat anak aktif berganti
-KEADAAN_ANAK = ("ms_", "imun_", "wippy_", "pengukuran_terakhir")
+KEADAAN_ANAK = ("ms_", "imun_", "wippy_", "pengukuran_terakhir", "ukur_")
 
 # Status dosis yang disimpan
 DOSIS_SUDAH, DOSIS_BELUM = "sudah", "belum"
@@ -92,7 +97,7 @@ def _tolak_akses_luar():
 
 def _anak_baru(id_anak=None):
     return {
-        "id": id_anak or uuid.uuid4().hex, "profil": None, "pengukuran": [], "imunisasi": {},
+        "id": id_anak or uuid.uuid4().hex, "foto": None, "profil": None, "pengukuran": [], "imunisasi": {},
         "milestone": {"checklist": {}, "riwayat": []},
     }
 
@@ -166,16 +171,99 @@ def _write(data):
     _cadangkan_versi_1()
     tmp = DATA_PATH.with_suffix(".tmp")
     isi = json.dumps(data, ensure_ascii=False, indent=2)
+
+    def tulis():
+        tmp.write_text(isi, encoding="utf-8")
+        os.replace(tmp, DATA_PATH)
+
+    _coba_lagi(tulis)
+    st.session_state[SESSION_KEY] = data
+
+
+# ---------------------------------------------------------------- foto profil
+def _foto_path(nama):
+    return DATA_PATH.parent / "foto" / nama
+
+
+def _coba_lagi(aksi):
+    """Jalankan aksi pada file, diulang sebentar jika sedang dikunci (misalnya oleh OneDrive)."""
     for sisa in range(4, -1, -1):
         try:
-            tmp.write_text(isi, encoding="utf-8")
-            os.replace(tmp, DATA_PATH)
-            break
-        except PermissionError:  # file sedang dikunci sebentar, misalnya oleh OneDrive atau tab lain
+            return aksi()
+        except PermissionError:
             if sisa == 0:
                 raise
             time.sleep(0.1)
-    st.session_state[SESSION_KEY] = data
+
+
+def _tulis_foto(anak, isi):
+    """Simpan isi JPEG dan tandai di data anak. Data anaknya sendiri belum ditulis."""
+    if public_mode():
+        st.session_state.setdefault(FOTO_KEY, {})[anak["id"]] = isi
+    else:
+        path = _foto_path(f"{anak['id']}.jpg")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+
+        def tulis():
+            tmp.write_bytes(isi)
+            os.replace(tmp, path)
+
+        _coba_lagi(tulis)
+    anak["foto"] = f"{anak['id']}.jpg"
+
+
+def _buang_foto(id_anak):
+    if public_mode():
+        st.session_state.get(FOTO_KEY, {}).pop(id_anak, None)
+    else:
+        _coba_lagi(lambda: _foto_path(f"{id_anak}.jpg").unlink(missing_ok=True))
+
+
+def _baca_foto(anak):
+    if not anak.get("foto"):
+        return None
+    if public_mode():
+        return st.session_state.get(FOTO_KEY, {}).get(anak["id"])
+    try:
+        return _foto_path(Path(anak["foto"]).name).read_bytes()
+    except OSError:  # filenya dipindahkan atau dihapus dari luar aplikasi
+        return None
+
+
+def _tulis_dengan_foto(data, anak, foto):
+    """_write(), didahului menyimpan foto jika ada. Jika datanya gagal ditulis, foto kembali seperti semula."""
+    lama = _baca_foto(anak) if foto is not None else None
+    if foto is not None:
+        _tulis_foto(anak, foto)
+    try:
+        _write(data)
+    except OSError:
+        if lama is not None:
+            _tulis_foto(anak, lama)
+        elif foto is not None:
+            _buang_foto(anak["id"])
+        raise
+
+
+def get_photo(id_anak):
+    """Isi JPEG foto profil, atau None jika tidak ada."""
+    anak = _cari(_data(), id_anak)
+    return _baca_foto(anak) if anak else None
+
+
+def save_photo(isi):
+    """Pasang atau ganti foto anak aktif. isi: hasil foto.process_photo()."""
+    data, anak = _untuk_diubah()
+    _tulis_dengan_foto(data, anak, isi)
+
+
+def delete_photo():
+    """Hapus foto anak aktif."""
+    data, anak = _untuk_diubah()
+    _buang_foto(anak["id"])
+    anak["foto"] = None
+    _write(data)
 
 
 def _data():
@@ -242,8 +330,8 @@ def set_active(id_anak):
         st.session_state[SESSION_KEY] = data
 
 
-def add_child(nama, tanggal_lahir, jenis_kelamin):
-    """Tambah anak baru dan jadikan aktif. Mengembalikan id-nya."""
+def add_child(nama, tanggal_lahir, jenis_kelamin, foto=None):
+    """Tambah anak baru dan jadikan aktif. Mengembalikan id-nya. foto: hasil foto.process_photo() atau None."""
     data = _read()
     if len(data["anak"]) >= MAKS_ANAK:
         raise ValueError(f"Paling banyak {MAKS_ANAK} anak.")
@@ -251,14 +339,15 @@ def add_child(nama, tanggal_lahir, jenis_kelamin):
     anak["profil"] = _profil(nama, tanggal_lahir, jenis_kelamin)
     data["anak"].append(anak)
     data["aktif"] = anak["id"]
-    _write(data)
+    _tulis_dengan_foto(data, anak, foto)
     _buang_keadaan()
     return anak["id"]
 
 
 def delete_child(id_anak):
-    """Hapus satu anak beserta semua catatannya. Jika ia sedang aktif, anak pertama yang tersisa menjadi aktif."""
+    """Hapus satu anak beserta foto dan semua catatannya. Jika ia sedang aktif, anak pertama yang tersisa menjadi aktif."""
     data = _read()
+    _buang_foto(id_anak)  # lebih dulu: jika fotonya gagal dihapus, anaknya tetap ada dan bisa dicoba lagi
     data["anak"] = [a for a in data["anak"] if a["id"] != id_anak]
     if data["aktif"] == id_anak:
         data["aktif"] = data["anak"][0]["id"] if data["anak"] else None
@@ -278,11 +367,11 @@ def get_profile():
     return {**profil, "tanggal_lahir": date.fromisoformat(profil["tanggal_lahir"])}
 
 
-def save_profile(nama, tanggal_lahir, jenis_kelamin):
-    """Simpan profil anak aktif, atau anak pertama jika belum ada."""
+def save_profile(nama, tanggal_lahir, jenis_kelamin, foto=None):
+    """Simpan profil anak aktif, atau anak pertama jika belum ada. foto=None: foto yang ada tidak berubah."""
     data, anak = _untuk_diubah()
     anak["profil"] = _profil(nama, tanggal_lahir, jenis_kelamin)
-    _write(data)
+    _tulis_dengan_foto(data, anak, foto)
 
 
 def get_measurements():

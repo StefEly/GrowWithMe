@@ -8,11 +8,12 @@ from core.storage import MAKS_ANAK
 from growth_predictor import AGE_MAX_MONTH
 
 DATA_PUBLIK = (
-    "Data hanya tersimpan di tab browser ini, dan hilang saat tab ditutup atau dimuat ulang. Pengunjung lain tidak bisa "
-    "melihatnya. Karena ini versi demo, jangan masukkan data identitas sungguhan."
+    "Data, termasuk foto profil, hanya tersimpan di tab browser ini, dan hilang saat tab ditutup atau dimuat ulang. Pengunjung lain tidak bisa "
+    "melihatnya. Karena ini versi demo, jangan masukkan data identitas atau foto anak sungguhan."
 )
 DATA_LOKAL = (
-    "Data disimpan dalam satu file di komputer yang menjalankan aplikasi ini, jadi tetap ada saat aplikasi dibuka lagi. "
+    "Data dan foto profil disimpan di komputer yang menjalankan aplikasi ini, jadi tetap ada saat aplikasi dibuka lagi. "
+    "Foto diperkecil dulu dan informasi tersembunyinya, seperti lokasi pengambilan, dihapus. "
     "Aplikasi dalam mode ini hanya bisa dibuka dari komputer tersebut."
 )
 
@@ -53,7 +54,7 @@ def app_faq(publik):
          "anak sangat lemas, segera ke fasilitas kesehatan tanpa menunggu jawaban Wippy."),
         ("Bisakah mencatat lebih dari satu anak?",
          f"Bisa, sampai {MAKS_ANAK} anak. Buka Profil lalu ketuk \"Tambah anak\". Setelah itu, pilih nama anak di Beranda atau "
-         "Profil, dan semua halaman mengikuti anak yang dipilih. Catatan setiap anak terpisah."),
+         "Profil, dan semua halaman mengikuti anak yang dipilih. Catatan dan foto setiap anak terpisah."),
         ("Di mana data saya disimpan?", DATA_PUBLIK if publik else DATA_LOKAL),
         ("Apa yang perlu dilakukan jika hasilnya Pendek atau Sangat pendek?",
          "Tetap tenang, karena hasil ini bukan diagnosis. Cek lagi tanggal lahir dan cara mengukurnya, lalu periksakan anak "

@@ -3,8 +3,16 @@
 Mode lokal (bawaan): satu file data/profil.json, hanya bisa dibuka dari komputer yang menjalankan aplikasi.
 Mode publik (lihat public_mode()): hanya st.session_state, terpisah per pengunjung, tidak pernah menyentuh disk.
 
-Isi file:
+Isi file (versi 2, paling banyak MAKS_ANAK anak):
 {
+  "versi": 2,
+  "aktif": "<id anak yang terakhir dipilih>",
+  "anak": [<data anak>, ...]
+}
+
+Data satu anak:
+{
+  "id": str,
   "profil": {"nama": str, "tanggal_lahir": "YYYY-MM-DD", "jenis_kelamin": "laki-laki" | "perempuan"} | null,
   "pengukuran": [{"id": str, "tanggal": "YYYY-MM-DD", "tinggi_cm": float, "berat_kg": float | null,
                   "lingkar_kepala_cm": float | null}],
@@ -16,8 +24,14 @@ Isi file:
 }
 
 Dosis yang belum diisi orang tua ("Belum tercatat") tidak ada di "imunisasi"; milestone yang belum diisi tidak ada
-di "checklist"; pengukuran lama tidak punya "lingkar_kepala_cm". Kompatibel dengan file lama: field yang tidak ada dianggap kosong, dan catatan imunisasi tanpa
-"status" (dulu berupa centang) dibaca sebagai "sudah".
+di "checklist"; pengukuran lama tidak punya "lingkar_kepala_cm". Kompatibel dengan file lama: field yang tidak ada
+dianggap kosong, dan catatan imunisasi tanpa "status" (dulu berupa centang) dibaca sebagai "sudah".
+
+File versi 1 berisi data satu anak langsung, tanpa "versi", "aktif", dan "anak". File itu dibaca sebagai satu anak dan
+baru ditulis ulang saat ada data yang disimpan; aslinya disalin dulu ke profil.sebelum-multi-anak.json.
+
+Semua fungsi selain get_children(), set_active(), add_child(), dan delete_child() bekerja pada anak yang aktif. Anak aktif
+berlaku per sesi browser, supaya tab yang menampilkan anak lain tidak menulis ke anak yang salah.
 
 "hasil" adalah kesimpulan saat check-in itu disimpan (lihat core/perkembangan.py), hanya untuk riwayat; check-in lama
 tidak memilikinya. "belum" di riwayat juga menghitung yang "hilang".
@@ -29,6 +43,7 @@ sehingga tetap benar jika tanggal lahir atau jenis kelamin di profil diperbaiki.
 import copy
 import json
 import os
+import shutil
 import time
 import uuid
 from datetime import date, datetime
@@ -38,12 +53,20 @@ import streamlit as st
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "profil.json"
 SESSION_KEY = "gwm_data"
+MAKS_ANAK = 5
+ID_LAMA = "anak-1"  # id untuk file versi 1; harus tetap, karena file itu bisa dibaca berkali-kali sebelum ditulis ulang
+# Keadaan halaman yang berisi data anak tertentu, dibuang saat anak aktif berganti
+KEADAAN_ANAK = ("ms_", "imun_", "wippy_", "pengukuran_terakhir")
 
 # Status dosis yang disimpan
 DOSIS_SUDAH, DOSIS_BELUM = "sudah", "belum"
 # Status milestone yang disimpan
 TERLIHAT, BELUM_TERLIHAT = "terlihat", "belum"
 HILANG = "hilang"  # belum terlihat sekarang, padahal dulu sudah bisa
+
+
+class AnakTidakAda(OSError):
+    """Anak yang sedang dibuka sudah dihapus, misalnya dari tab lain."""
 
 
 def public_mode():
@@ -67,36 +90,72 @@ def _tolak_akses_luar():
         st.stop()
 
 
-def _kosong():
-    return {"profil": None, "pengukuran": [], "imunisasi": {}, "milestone": {"checklist": {}, "riwayat": []}}
+def _anak_baru(id_anak=None):
+    return {
+        "id": id_anak or uuid.uuid4().hex, "profil": None, "pengukuran": [], "imunisasi": {},
+        "milestone": {"checklist": {}, "riwayat": []},
+    }
+
+
+def _lengkapi(mentah, id_anak):
+    """Data satu anak dengan semua field. Melempar error jika isinya rusak, sebelum ada halaman yang digambar."""
+    anak = {**_anak_baru(id_anak), **mentah, "imunisasi": mentah.get("imunisasi") or {}}
+    anak["milestone"] = {"checklist": {}, "riwayat": [], **(mentah.get("milestone") or {})}
+    for tanggal in [p["tanggal"] for p in mentah["pengukuran"]] + (
+        [mentah["profil"]["tanggal_lahir"]] if mentah["profil"] else []
+    ):
+        date.fromisoformat(tanggal)
+    return anak
+
+
+def _normal(mentah):
+    """Data versi 2 dari isi file atau session, termasuk yang masih versi 1."""
+    if "anak" in mentah:
+        anak = [_lengkapi(a, a["id"]) for a in mentah["anak"]]
+    else:
+        anak = [_lengkapi(mentah, ID_LAMA)]
+        if not any(anak[0][k] for k in ("profil", "pengukuran", "imunisasi")) and not mentah.get("milestone"):
+            anak = []
+    ids = [a["id"] for a in anak]
+    aktif = mentah.get("aktif")
+    return {"versi": 2, "aktif": aktif if aktif in ids else (ids[0] if ids else None), "anak": anak}
 
 
 def _read():
+    """Semua data; "aktif" mengikuti pilihan di sesi ini selama anaknya masih ada."""
     if public_mode():
         # Salinan, supaya data di session baru berubah lewat _write(), sama seperti membaca file
-        return copy.deepcopy(st.session_state.get(SESSION_KEY)) or _kosong()
+        return _normal(copy.deepcopy(st.session_state.get(SESSION_KEY)) or {"anak": []})
     _tolak_akses_luar()
     if not DATA_PATH.exists():
-        return _kosong()
+        return _normal({"anak": []})
     try:
-        data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-        # Tanggal yang rusak diketahui di sini, bukan saat halaman sedang digambar
-        for tanggal in [p["tanggal"] for p in data["pengukuran"]] + (
-            [data["profil"]["tanggal_lahir"]] if data["profil"] else []
-        ):
-            date.fromisoformat(tanggal)
-        return {
-            "profil": data["profil"],
-            "pengukuran": data["pengukuran"],
-            "imunisasi": data.get("imunisasi") or {},
-            "milestone": {**_kosong()["milestone"], **(data.get("milestone") or {})},
-        }
-    except (ValueError, KeyError, TypeError):  # ValueError mencakup JSON, UTF-8, dan tanggal yang rusak
+        data = _normal(json.loads(DATA_PATH.read_text(encoding="utf-8")))
+    except (ValueError, KeyError, TypeError, AttributeError):  # ValueError mencakup JSON, UTF-8, dan tanggal yang rusak
         # Simpan file yang rusak sebagai cadangan, jangan ditimpa
         backup = DATA_PATH.with_name(f"profil.rusak-{datetime.now():%Y%m%d-%H%M%S}.json")
         DATA_PATH.replace(backup)
         st.warning(f"Data tersimpan tidak bisa dibaca. File lama disimpan sebagai {backup.name}.")
-        return _kosong()
+        return _normal({"anak": []})
+    sesi = st.session_state.get(SESSION_KEY, {}).get("aktif")
+    if any(a["id"] == sesi for a in data["anak"]):
+        data["aktif"] = sesi
+    return data
+
+
+def _cadangkan_versi_1():
+    """Salin file versi 1 sebelum pertama kali ditimpa dengan format versi 2. Cadangan yang sudah ada tidak ditimpa."""
+    if not DATA_PATH.exists():
+        return
+    lama = DATA_PATH.read_bytes()
+    if "anak" in json.loads(lama):
+        return
+    tujuan = DATA_PATH.with_name("profil.sebelum-multi-anak.json")
+    if tujuan.exists():
+        if tujuan.read_bytes() == lama:
+            return
+        tujuan = DATA_PATH.with_name(f"profil.sebelum-multi-anak-{datetime.now():%Y%m%d-%H%M%S-%f}.json")
+    shutil.copyfile(DATA_PATH, tujuan)
 
 
 def _write(data):
@@ -104,6 +163,7 @@ def _write(data):
         st.session_state[SESSION_KEY] = data
         return
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _cadangkan_versi_1()
     tmp = DATA_PATH.with_suffix(".tmp")
     isi = json.dumps(data, ensure_ascii=False, indent=2)
     for sisa in range(4, -1, -1):
@@ -119,37 +179,120 @@ def _write(data):
 
 
 def _data():
-    if SESSION_KEY not in st.session_state:
-        st.session_state[SESSION_KEY] = _read()
-    return st.session_state[SESSION_KEY]
+    data = st.session_state.get(SESSION_KEY)
+    if data is None:
+        data = st.session_state[SESSION_KEY] = _read()
+    elif "anak" not in data:  # sesi yang dibuka sebelum aplikasi mendukung beberapa anak
+        data = st.session_state[SESSION_KEY] = _normal(data)
+    return data
+
+
+def _cari(data, id_anak):
+    return next((a for a in data["anak"] if a["id"] == id_anak), None)
+
+
+def _aktif():
+    """Data anak aktif untuk dibaca; kosong jika belum ada anak."""
+    data = _data()
+    return _cari(data, data["aktif"]) or _anak_baru()
+
+
+def _untuk_diubah():
+    """(semua data, data anak aktif) yang dibaca ulang dari file, supaya perubahan dari tab lain tidak tertimpa."""
+    di_layar = _data()["aktif"]
+    data = _read()
+    if di_layar is None and not data["anak"]:
+        data["anak"].append(_anak_baru())
+        data["aktif"] = data["anak"][0]["id"]
+    elif data["aktif"] != di_layar:  # jangan menulis ke anak lain yang tidak sedang dilihat orang tua
+        st.session_state[SESSION_KEY] = data
+        _buang_keadaan()
+        raise AnakTidakAda("Profil anak ini berubah di tab lain, jadi data barusan belum disimpan. Cek dulu anak yang dipilih, ya.")
+    return data, _cari(data, data["aktif"])
+
+
+def _buang_keadaan():
+    for kunci in [k for k in st.session_state if str(k).startswith(KEADAAN_ANAK)]:
+        del st.session_state[kunci]
+
+
+def get_children():
+    """Semua anak yang punya profil: [{"id", "nama", "tanggal_lahir" (date), "jenis_kelamin"}], urut penambahan."""
+    return [
+        {"id": a["id"], **a["profil"], "tanggal_lahir": date.fromisoformat(a["profil"]["tanggal_lahir"])}
+        for a in _data()["anak"] if a["profil"]
+    ]
+
+
+def active_id():
+    return _data()["aktif"]
+
+
+def set_active(id_anak):
+    """Pindah ke anak lain. Pilihan ini juga dipakai saat aplikasi dibuka lagi."""
+    data = _read()
+    if _cari(data, id_anak) is None:
+        st.session_state[SESSION_KEY] = data
+        return
+    data["aktif"] = id_anak
+    _buang_keadaan()
+    try:
+        _write(data)
+    except OSError:  # pilihannya tetap berlaku di sesi ini
+        st.session_state[SESSION_KEY] = data
+
+
+def add_child(nama, tanggal_lahir, jenis_kelamin):
+    """Tambah anak baru dan jadikan aktif. Mengembalikan id-nya."""
+    data = _read()
+    if len(data["anak"]) >= MAKS_ANAK:
+        raise ValueError(f"Paling banyak {MAKS_ANAK} anak.")
+    anak = _anak_baru()
+    anak["profil"] = _profil(nama, tanggal_lahir, jenis_kelamin)
+    data["anak"].append(anak)
+    data["aktif"] = anak["id"]
+    _write(data)
+    _buang_keadaan()
+    return anak["id"]
+
+
+def delete_child(id_anak):
+    """Hapus satu anak beserta semua catatannya. Jika ia sedang aktif, anak pertama yang tersisa menjadi aktif."""
+    data = _read()
+    data["anak"] = [a for a in data["anak"] if a["id"] != id_anak]
+    if data["aktif"] == id_anak:
+        data["aktif"] = data["anak"][0]["id"] if data["anak"] else None
+    _write(data)
+    _buang_keadaan()
+
+
+def _profil(nama, tanggal_lahir, jenis_kelamin):
+    return {"nama": nama, "tanggal_lahir": tanggal_lahir.isoformat(), "jenis_kelamin": jenis_kelamin}
 
 
 def get_profile():
     """Profil anak (tanggal_lahir sebagai date), atau None jika belum diisi."""
-    profil = _data()["profil"]
+    profil = _aktif()["profil"]
     if profil is None:
         return None
     return {**profil, "tanggal_lahir": date.fromisoformat(profil["tanggal_lahir"])}
 
 
 def save_profile(nama, tanggal_lahir, jenis_kelamin):
-    data = _read()  # baca ulang dari file supaya perubahan dari tab lain tidak tertimpa
-    data["profil"] = {
-        "nama": nama,
-        "tanggal_lahir": tanggal_lahir.isoformat(),
-        "jenis_kelamin": jenis_kelamin,
-    }
+    """Simpan profil anak aktif, atau anak pertama jika belum ada."""
+    data, anak = _untuk_diubah()
+    anak["profil"] = _profil(nama, tanggal_lahir, jenis_kelamin)
     _write(data)
 
 
 def get_measurements():
     """Riwayat pengukuran (tanggal sebagai date), urut dari yang paling lama."""
-    rows = [{"lingkar_kepala_cm": None, **m, "tanggal": date.fromisoformat(m["tanggal"])} for m in _data()["pengukuran"]]
+    rows = [{"lingkar_kepala_cm": None, **m, "tanggal": date.fromisoformat(m["tanggal"])} for m in _aktif()["pengukuran"]]
     return sorted(rows, key=lambda m: m["tanggal"])
 
 
 def add_measurement(tanggal, tinggi_cm, berat_kg=None, lingkar_kepala_cm=None):
-    data = _read()
+    data, anak = _untuk_diubah()
     baru = {
         "id": uuid.uuid4().hex,
         "tanggal": tanggal.isoformat(),
@@ -157,48 +300,47 @@ def add_measurement(tanggal, tinggi_cm, berat_kg=None, lingkar_kepala_cm=None):
         "berat_kg": berat_kg,
         "lingkar_kepala_cm": lingkar_kepala_cm,
     }
-    data["pengukuran"].append(baru)
+    anak["pengukuran"].append(baru)
     _write(data)
     return baru["id"]
 
 
 def delete_measurement(measurement_id):
-    data = _read()
-    data["pengukuran"] = [m for m in data["pengukuran"] if m["id"] != measurement_id]
+    data, anak = _untuk_diubah()
+    anak["pengukuran"] = [m for m in anak["pengukuran"] if m["id"] != measurement_id]
     _write(data)
 
 
 def get_immunizations():
     """Dosis yang sudah diisi orang tua: {id dosis: {"status": "sudah" | "belum", "tanggal": date | None}}."""
-    # .get: session yang dibuka sebelum field ini ada masih memegang data tanpa "imunisasi"
     return {
         kode: {
             "status": c.get("status", DOSIS_SUDAH),  # format lama: centang tanpa status
             "tanggal": date.fromisoformat(c["tanggal"]) if c.get("tanggal") else None,
         }
-        for kode, c in _data().get("imunisasi", {}).items()
+        for kode, c in _aktif()["imunisasi"].items()
     }
 
 
 def set_immunization(dose_id, status, tanggal=None):
     """Simpan status satu dosis. status=None mengembalikannya ke "Belum tercatat"; tanggal hanya untuk "sudah"."""
-    data = _read()
+    data, anak = _untuk_diubah()
     if status is None:
-        data["imunisasi"].pop(dose_id, None)
+        anak["imunisasi"].pop(dose_id, None)
     else:
         tanggal = tanggal.isoformat() if tanggal and status == DOSIS_SUDAH else None
-        data["imunisasi"][dose_id] = {"status": status, "tanggal": tanggal}
+        anak["imunisasi"][dose_id] = {"status": status, "tanggal": tanggal}
     _write(data)
 
 
 def get_milestone_checklist():
     """{usia kelompok (int): {teks milestone: "terlihat" | "belum" | "hilang"}}; yang belum diisi tidak ada."""
-    return {int(usia): isi for usia, isi in _data().get("milestone", {}).get("checklist", {}).items()}
+    return {int(usia): isi for usia, isi in _aktif()["milestone"]["checklist"].items()}
 
 
 def get_checkins():
     """Riwayat check-in milestone (tanggal sebagai date), dari yang paling baru."""
-    riwayat = _data().get("milestone", {}).get("riwayat", [])
+    riwayat = _aktif()["milestone"]["riwayat"]
     riwayat = [{**r, "tanggal": date.fromisoformat(r["tanggal"])} for r in riwayat]
     return sorted(riwayat, key=lambda r: (r["tanggal"], r["usia_bulan"]), reverse=True)
 
@@ -209,8 +351,8 @@ def save_checkin(usia_bulan, jawaban, total, tanggal, hasil=None):
     Check-in kedua pada tanggal dan kelompok usia yang sama menggantikan yang pertama. Jika semua jawaban
     dikosongkan, check-in tanggal itu dihapus. hasil: tingkat kesimpulan dari perkembangan.evaluate() untuk riwayat.
     """
-    data = _read()
-    milestone = data["milestone"]
+    data, anak = _untuk_diubah()
+    milestone = anak["milestone"]
     milestone["checklist"][str(usia_bulan)] = jawaban
     hari = tanggal.isoformat()
     milestone["riwayat"] = [

@@ -47,6 +47,9 @@ def konfirmasi_hapus(m):
     if st.button("Ya, hapus", type="primary", width="stretch"):
         try:
             storage.delete_measurement(m["id"])
+        except storage.AnakTidakAda as e:
+            toast_later(str(e))
+            st.rerun()
         except OSError:
             st.error(GAGAL_SIMPAN)
         else:

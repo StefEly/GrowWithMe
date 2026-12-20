@@ -4,6 +4,7 @@ Terpisah dari FAQ kesehatan milik Wippy (chatbot/faq.csv). Isinya harus cocok de
 menyebut fitur yang belum ada, dan ambil fakta medis hanya dari konten yang sudah ada di aplikasi.
 """
 
+from core.storage import MAKS_ANAK
 from growth_predictor import AGE_MAX_MONTH
 
 DATA_PUBLIK = (
@@ -50,6 +51,9 @@ def app_faq(publik):
          "Wippy menjawab pertanyaan dengan mencari jawaban yang paling cocok dari daftar tanya jawab yang sudah disiapkan. "
          "Wippy bukan dokter dan bisa salah memahami pertanyaan. Jika ada tanda bahaya, seperti kejang, sesak napas, atau "
          "anak sangat lemas, segera ke fasilitas kesehatan tanpa menunggu jawaban Wippy."),
+        ("Bisakah mencatat lebih dari satu anak?",
+         f"Bisa, sampai {MAKS_ANAK} anak. Buka Profil lalu ketuk \"Tambah anak\". Setelah itu, pilih nama anak di Beranda atau "
+         "Profil, dan semua halaman mengikuti anak yang dipilih. Catatan setiap anak terpisah."),
         ("Di mana data saya disimpan?", DATA_PUBLIK if publik else DATA_LOKAL),
         ("Apa yang perlu dilakukan jika hasilnya Pendek atau Sangat pendek?",
          "Tetap tenang, karena hasil ini bukan diagnosis. Cek lagi tanggal lahir dan cara mengukurnya, lalu periksakan anak "

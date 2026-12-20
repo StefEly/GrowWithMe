@@ -2,6 +2,7 @@
 
 import base64
 import calendar
+import string
 from contextlib import contextmanager
 from datetime import date
 from html import escape
@@ -166,6 +167,27 @@ def icon_card(icon, title, body, color=CATEGORY_COLORS["Pertumbuhan"]):
         f'<div class="gwm-icon" style="background:{escape(color, quote=True)}">{escape(icon)}</div>'
         f'<div><div class="gwm-card-title">{escape(title)}</div>'
         f'<div class="gwm-card-body">{_teks(body)}</div></div></div>'
+    )
+
+
+def child_label(anak, hari_ini):
+    """"Nama · umur" untuk pilihan anak. Label pilihan dibaca sebagai Markdown, jadi tanda bacanya dinetralkan."""
+    nama = anak["nama"] if len(anak["nama"]) <= 16 else anak["nama"][:15].rstrip() + "…"
+    nama = "".join("\\" + c if c in string.punctuation else c for c in nama)
+    lahir = anak["tanggal_lahir"]
+    return f"{nama} · {format_age(lahir, hari_ini) if lahir <= hari_ini else 'cek tanggal lahir'}"
+
+
+def child_picker():
+    """Pilihan anak aktif (sekali ketuk), hanya tampil jika anaknya lebih dari satu."""
+    anak = {a["id"]: a for a in storage.get_children()}
+    if len(anak) < 2:
+        return
+    st.session_state["pilih_anak"] = storage.active_id()
+    st.pills(
+        "Pilih anak", list(anak), key="pilih_anak", required=True, width="stretch", wrap=False,
+        format_func=lambda i: child_label(anak[i], date.today()),
+        on_change=lambda: storage.set_active(st.session_state["pilih_anak"]),
     )
 
 
@@ -343,23 +365,44 @@ def history_row(id_baris, sel):
         return st.button("🗑️", key=f"hapus_{id_baris}", help="Hapus pengukuran ini")
 
 
+TERSIMPAN = "Tersimpan ✓"
+TOAST_TUNDA = "gwm_toast_tunda"
+
+
 def toast_saved():
     """Konfirmasi singkat setelah data disimpan."""
-    st.toast("Tersimpan ✓")
+    st.toast(TERSIMPAN)
+
+
+def toast_later(pesan=TERSIMPAN):
+    """Toast untuk run berikutnya, karena toast sebelum st.rerun() bisa tidak sempat terlihat."""
+    st.session_state[TOAST_TUNDA] = pesan
+
+
+def show_pending_toast():
+    if pesan := st.session_state.pop(TOAST_TUNDA, None):
+        st.toast(pesan, duration="short" if pesan == TERSIMPAN else "long")
 
 
 GAGAL_SIMPAN = "Data belum tersimpan karena filenya sedang tidak bisa ditulis. Coba lagi sebentar lagi, ya."
 
 
 @contextmanager
-def saving():
-    """Bungkus penyimpanan data: toast "Tersimpan ✓" jika berhasil, pesan ramah jika file tidak bisa ditulis."""
+def saving(tunda=False):
+    """Bungkus penyimpanan data: toast "Tersimpan ✓" jika berhasil, pesan ramah jika file tidak bisa ditulis.
+
+    tunda: pemanggil akan menjalankan st.rerun(), jadi toast-nya ditampilkan pada run berikutnya.
+    Jika anak yang sedang dibuka sudah dihapus dari tab lain, halaman digambar ulang dengan anak yang tersisa.
+    """
     try:
         yield
+    except storage.AnakTidakAda as e:
+        toast_later(str(e))
+        st.rerun()
     except OSError:
         st.toast(GAGAL_SIMPAN, icon="⚠️", duration="long")
     else:
-        toast_saved()
+        (toast_later if tunda else toast_saved)()
 
 
 def page_transition(nama):

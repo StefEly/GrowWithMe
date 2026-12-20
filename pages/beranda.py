@@ -9,13 +9,13 @@ from core.dashboard import development, development_text, milestone_notice, summ
 from core.faq_aplikasi import app_faq
 from core.konten import home_articles, load_articles, milestone_article
 from core.ui import (
-    age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard,
+    age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard, child_picker,
     development_card, faq_list, format_age, notice_card, open_article, page_header, require_profile, tippy_icon,
 )
 
 # (kunci CSS, ikon, judul, keterangan, halaman tujuan)
 MENU = [
-    ("pertumbuhan", "📏", "Pertumbuhan", "Tinggi dan lingkar kepala", "pages/pertumbuhan.py"),
+    ("pertumbuhan", "📏", "Pertumbuhan", "Ukur dan pantau", "pages/pertumbuhan.py"),
     ("profil", "👶", "Profil", "Data si kecil", "pages/profil.py"),
     ("wippy", "🐻", "Tanya Wippy", "Teman bertanya", "pages/wippy.py"),
     ("milestone", "🧩", "Milestone", "Cek kemampuan", "pages/milestone.py"),
@@ -49,6 +49,7 @@ def tampilkan_faq():
 
 page_header("GrowWithMe!", "Teman orang tua baru dalam memantau tumbuh kembang anak.", "tippy_melambai")
 
+child_picker()
 profil = require_profile(tampilkan_faq)
 hari_ini = date.today()
 st.session_state.pop("ms_tab", None)  # menu Milestone membuka tab Checklist

@@ -10,13 +10,12 @@ import streamlit as st
 
 from core import storage
 from core.profile_form import profile_form
-from core.ui import UKURAN_ILUSTRASI, tippy, toast_saved
+from core.ui import UKURAN_ILUSTRASI, show_pending_toast, tippy
 
 SPLASH_SELESAI, SPLASH_MULAI = "gwm_splash_selesai", "gwm_splash_mulai"
 BATAS_DETIK = 3  # rerun setelah ini tidak lagi menggambar splash, yang sudah memudar di browser
 
 LANGKAH, SELESAI, ULANG = "gwm_kenalan_langkah", "gwm_kenalan_selesai", "gwm_kenalan_ulang"
-TOAST = "gwm_kenalan_toast"
 
 # (ikon, warna latar ikon, nama, penjelasan)
 FITUR = [
@@ -101,16 +100,14 @@ def _buat_profil():
         '<div class="gwm-kenalan"><h1>Buat profil anak</h1>'
         f"<p>Umurnya dipakai untuk menyesuaikan isi aplikasi. Data disimpan {tempat}.</p></div>"
     )
-    if profile_form("Simpan dan mulai"):
-        st.session_state[TOAST] = True
+    if profile_form("Simpan dan mulai", tunda=True):
         _selesai()
         st.rerun()
 
 
 def show_intro():
     """Hanya jika belum ada profil (dan belum dilewati), atau saat diminta lagi dari halaman Profil."""
-    if st.session_state.pop(TOAST, False):  # toast sebelum st.rerun() bisa tidak sempat terlihat
-        toast_saved()
+    show_pending_toast()
     ada_profil = storage.get_profile() is not None
     if not st.session_state.get(ULANG) and (ada_profil or st.session_state.get(SELESAI)):
         return

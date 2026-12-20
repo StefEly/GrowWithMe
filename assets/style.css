@@ -363,6 +363,15 @@ h3 { font-size: var(--teks-kartu) !important; }
 .gwm-notis-chip { margin: 0.5rem 0; }
 .gwm-notis-chip .gwm-chip { background: #FCE6CF; color: #8F4A05; }
 
+.gwm-notis-status {
+  margin-top: var(--jarak-2);
+  padding-top: var(--jarak-2);
+  border-top: 1px solid var(--garis);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.gwm-notis-status b { color: var(--warna-heading); font-weight: 700; }
+
 /* Peringatan yang terkait kondisi anak: merah lembut, tanpa maskot */
 [class*="st-key-notis_merah_"] { background: #F9DEDA; border-left: 6px solid #8F352D; }
 [class*="st-key-notis_merah_"] .gwm-card-title { color: #8F352D; }

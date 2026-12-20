@@ -327,11 +327,12 @@ def article_card(a, gaya="baris"):
 
 
 def notice_card(key, ikon, judul, teks="", tombol="Baca selengkapnya", daftar=(), chip=(), sumber="", merah=False,
-                gambar=""):
+                gambar="", status=""):
     """Kartu ringkas dengan satu tombol (tombol=None: tanpa tombol). Mengembalikan True saat tombolnya ditekan.
 
     merah: hanya untuk hasil pertumbuhan Pendek/Sangat pendek, bukan untuk artikel, imunisasi, atau milestone.
     gambar: HTML article_thumb() sebagai pengganti ikon, hanya untuk kartu bacaan.
+    status: keadaan anak yang memunculkan kartu ini, ditulis di baris terpisah dari isi materinya.
     daftar: poin pendek; chip: baris pendek seperti nama dosis; sumber: nama sumber tanpa tautan.
     """
     isi = ""
@@ -344,6 +345,8 @@ def notice_card(key, ikon, judul, teks="", tombol="Baca selengkapnya", daftar=()
         isi += f'<div class="gwm-card-body">{_teks(teks)}</div>'
     if sumber:
         isi += f'<div class="gwm-kecil">Sumber: {escape(sumber)}</div>'
+    if status:
+        isi += f'<div class="gwm-notis-status"><b>Catatan si kecil:</b> {escape(status)}</div>'
     with st.container(key=f"notis_{'merah_' if merah else ''}{key}"):
         st.html(
             f'<div class="gwm-notis">{gambar or f'<div class="gwm-icon" aria-hidden="true">{escape(ikon)}</div>'}'

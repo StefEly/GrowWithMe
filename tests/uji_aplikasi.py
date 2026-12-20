@@ -738,6 +738,11 @@ elif part == "beranda":
     profil_baru(18); at = app(); d = dasbor(at)
     assert "1 tahun 6 bulan" in d and "Belum ada pengukuran" in d and "Belum diisi" in d and "0 dosis perlu tindak lanjut" in d and "Jadwal bulan ini" in d
     assert perhatian(at) == ["RISK016"]; print("ok profil tanpa data")
+    kepala = [h.value for h in at.header]; assert kepala == ["Mau lihat apa hari ini?", "Perlu diperhatikan", "Tahukah kamu?", "Artikel untukmu", "Pertanyaan yang Sering Diajukan"]
+    k = kunci(at); assert max(i for i, x in enumerate(k) if x and x.startswith("menu_")) < k.index("buka_perhatian_RISK016") < k.index("buka_tips")
+    kotak = next(h.proto.body for h in at.get("html") if 'class="gwm-notis"' in h.proto.body and "dipantau rutin" in h.proto.body)
+    isi, status = kotak.split('class="gwm-notis-status"'); assert "Belum ada pengukuran" not in isi and "Ukur panjang atau tinggi badan" in isi and "Catatan si kecil:</b> Belum ada pengukuran yang tercatat." in status
+    print("ok urutan Beranda, dan keadaan anak terpisah dari isi materi")
     storage.add_measurement(hari_ini - timedelta(days=30), 81.0); at = app(); assert "Normal" in dasbor(at) and ui.format_date(hari_ini - timedelta(days=30)) in dasbor(at) and perhatian(at) == []; print("ok 30 hari belum memicu, Normal tidak memicu")
     profil_baru(18); storage.add_measurement(hari_ini - timedelta(days=31), 81.0); at = app(); assert perhatian(at) == ["RISK016"] and "31 hari" in html(at)
     k18, k15 = ([m for _, x in next(k for k in konten.load_milestones() if k["usia_bulan"] == u)["per_domain"] for m in x] for u in (18, 15))

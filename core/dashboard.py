@@ -87,7 +87,7 @@ def development_text(hasil):
 
 
 def _perhatian(profil, pengukuran, status, tindak_lanjut, hari_ini):
-    """[(id materi, ikon, alasan, merah)] menurut urutan prioritas. Merah hanya untuk hasil Pendek/Sangat pendek."""
+    """[(id materi, ikon, keadaan anak, merah)] menurut urutan prioritas. Merah hanya untuk hasil Pendek/Sangat pendek."""
     hasil = []
     if status in ("Stunted", "Severely Stunted"):
         hasil.append(("RISK012", "📏", "Hasil pengukuran terakhir perlu diperiksa lebih lanjut oleh tenaga kesehatan.", True))

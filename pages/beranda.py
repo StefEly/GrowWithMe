@@ -1,4 +1,4 @@
-"""Halaman Beranda: ringkasan anak, hal yang perlu diperhatikan, grid menu, tips hari ini, artikel sesuai umur anak, dan FAQ."""
+"""Halaman Beranda: ringkasan anak, grid menu, hal yang perlu diperhatikan, tips hari ini, artikel sesuai umur anak, dan FAQ."""
 
 from datetime import date
 
@@ -7,7 +7,7 @@ import streamlit as st
 from core import storage
 from core.dashboard import development, development_text, milestone_notice, summary
 from core.faq_aplikasi import app_faq
-from core.konten import home_articles, load_articles, milestone_article
+from core.konten import first_sentence, home_articles, load_articles, milestone_article
 from core.ui import (
     age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard, child_picker,
     development_card, faq_list, format_age, notice_card, open_article, page_header, require_profile, tippy_icon,
@@ -64,14 +64,6 @@ if hasil and development_card(development_text(hasil), hasil["tingkat"]):
     st.session_state["ms_tab"] = "Hasil Perkembangan"  # dibaca pages/milestone.py
     st.switch_page("pages/milestone.py")
 
-artikel = {a["id"]: a for a in load_articles()}
-if perhatian:
-    st.header("Perlu diperhatikan")
-    for kode, ikon, alasan, merah in perhatian:
-        a = artikel[kode]
-        if notice_card(f"perhatian_{kode}", ikon, a["judul"], alasan, sumber=a["sumber"], merah=merah):
-            open_article(a)
-
 st.header("Mau lihat apa hari ini?")
 dipilih = category_chips(KATEGORI_HUB)
 if dipilih:
@@ -89,6 +81,17 @@ with st.container(key="menu"):
                     milestone_dialog(alasan)
                 else:
                     st.switch_page(tujuan)
+
+# ---------------------------------------------------------------- perlu diperhatikan
+artikel = {a["id"]: a for a in load_articles()}
+if perhatian:
+    st.header("Perlu diperhatikan")
+    for kode, ikon, alasan, merah in perhatian:
+        a = artikel[kode]
+        # Deskripsinya dari materi yang sama dengan judul; keadaan anak ada di baris sendiri supaya tidak tercampur
+        langkah = first_sentence(dict(a["bagian"])["Langkah selanjutnya"])
+        if notice_card(f"perhatian_{kode}", ikon, a["judul"], langkah, sumber=a["sumber"], merah=merah, status=alasan):
+            open_article(a)
 
 # ---------------------------------------------------------------- bacaan
 dipakai = {p[0] for p in perhatian}  # tidak diulang sebagai tips atau artikel

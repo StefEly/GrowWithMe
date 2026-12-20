@@ -7,9 +7,11 @@ Pendamping digital untuk orang tua baru dalam memantau tumbuh kembang anak usia 
 ## Fitur
 
 - **Pertumbuhan:** status tinggi badan menurut umur dari model machine learning, Z-Score WHO, grafik, dan riwayat.
+- **Lingkar kepala:** Z-Score dan kategori dari rumus WHO (bukan machine learning), grafik, dan riwayat.
 - **Wippy:** chatbot tanya jawab seputar tumbuh kembang anak, dengan pesan khusus untuk tanda bahaya.
 - **Imunisasi:** jadwal nasional 0–18 bulan dan catatan dosis.
-- **Milestone:** checklist kemampuan per usia dari CDC.
+- **Milestone:** checklist kemampuan per usia dari CDC, kesimpulan Hasil Perkembangan berbasis aturan, dan ide kegiatan di rumah.
+- **Beberapa anak:** sampai 5 profil dengan catatan terpisah. Pilih anaknya di Beranda atau Profil.
 - **Knowledge Hub:** 31 bacaan singkat beserta sumbernya.
 
 Semuanya berjalan lokal, tanpa API AI eksternal.
@@ -57,6 +59,13 @@ $env:GWM_PUBLIC_MODE = "1"
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
+## Data anak dan cadangan
+
+Dalam mode lokal, semua catatan ada di `data/profil.json`. File dari versi lama (satu anak) tetap terbaca. Saat pertama kali ada data yang disimpan, file lamanya disalin ke `data/profil.sebelum-multi-anak.json`, lalu formatnya diperbarui.
+
+- Versi aplikasi yang lama tidak bisa membaca format baru. Untuk kembali ke versi lama, pakai file cadangan itu.
+- Menghapus profil di aplikasi tidak menghapus file cadangan. Hapus sendiri jika sudah tidak diperlukan.
+
 ## Struktur folder
 
 | Lokasi | Isi |
@@ -70,15 +79,17 @@ $env:GWM_PUBLIC_MODE = "1"
 | `chatbot/` | Chatbot FAQ, data, dan hasil evaluasinya |
 | `Notebook/` | Eksperimen model dan model terlatih |
 | `data/konten/` | Data imunisasi, milestone, dan bacaan |
+| `referensi/` | Tabel lingkar kepala WHO, aturan milestone, ide kegiatan, dan catatan sumbernya (`SUMBER.md`) |
 | `data/profil.json` | Data anak, dibuat otomatis. Data pribadi: jangan dibagikan |
 | `tests/` | Uji otomatis dan hasil uji skenario Wippy |
 
 ## Sumber data
 
-- **WHO Child Growth Standards:** tabel LMS untuk Z-Score dan grafik.
+- **WHO Child Growth Standards:** tabel LMS untuk Z-Score dan grafik tinggi badan serta [lingkar kepala](https://www.who.int/tools/child-growth-standards/standards/head-circumference-for-age).
+- **WHO Motor Development Study (2006):** [rentang usia](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/motor-development-milestones/mm_windows_table.pdf) kemampuan gerak, untuk Hasil Perkembangan.
 - **Dataset pengukuran anak (39.847 baris setelah dibersihkan):** melatih model. Sumber aslinya masih perlu diverifikasi.
 - **Kepmenkes HK.01.07/MENKES/1098/2024:** jadwal imunisasi.
-- **CDC "Learn the Signs. Act Early.":** milestone, diterjemahkan ke bahasa Indonesia.
+- **CDC "Learn the Signs. Act Early.":** milestone dan ide kegiatan, diterjemahkan ke bahasa Indonesia. Rincian dokumennya ada di `referensi/SUMBER.md`.
 - **Kemenkes dan WHO:** materi bacaan (parafrase). Sumber tercantum di tiap bacaan.
 
 ## Model pertumbuhan
@@ -113,8 +124,10 @@ Angka ini hanya untuk chatbot FAQ, tidak termasuk aturan tanda bahaya dan data a
 - Hasil bukan diagnosis, dan tanda bahaya yang tidak terdeteksi Wippy bukan berarti aman. Pada uji kecil, 8 dari 12 kalimat darurat baru dikenali.
 - Wippy bisa salah memahami kalimat yang tidak mirip FAQ, dan belum bisa membedakan anak dari hewan atau benda.
 - Isi 40 jawaban FAQ ditulis dengan bantuan AI dan masih perlu dicocokkan dengan dokumen resmi.
+- Hasil Perkembangan memakai aturan buatan tim, bukan alat skrining yang sudah divalidasi. Hanya lima butir gerak yang punya batas usia dari WHO.
+- Isi folder `referensi/` (terjemahan, pembagian domain, dan pasangan butir CDC dengan WHO) dibuat dengan bantuan AI dan masih perlu dicek tim.
 - Berat badan hanya dicatat, tidak diklasifikasikan.
-- Aplikasi hanya menyimpan satu profil anak, dan belum ada pengingat otomatis.
+- Belum ada pengingat otomatis.
 
 ## Tips demo
 

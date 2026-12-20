@@ -58,7 +58,7 @@ Jawaban harus mudah dipahami, empatik, dan edukatif. Chatbot tidak boleh memberi
 - `jadwal_imunisasi` memakai status tampilan dari Fitur 2: hanya dosis yang ditandai "Belum diberikan" dan sudah lewat usianya yang disebut perlu tindak lanjut; dosis "Belum tercatat" disebut belum tentu berarti belum diberikan. `milestone` menyebut progres checklist jika sudah diisi, kecuali jika umurnya ditulis di pesan.
 - Tawaran di akhir jawaban dijalankan jika pesan berikutnya berupa persetujuan singkat ("iya", "mau"). Selain itu setiap pesan dijawab mandiri.
 - Uji: mode `konteks` (30 contoh untuk 12 intent, semua dikenali; contohnya ditulis bersama polanya, jadi ini **uji fungsi, bukan ukuran akurasi**). Lapisan ini tidak mengambil alih satu pun dari pertanyaan `faq.csv` (termasuk variasi), `val_questions.csv`, dan `val2_questions.csv`. Dari `test_ai.csv`, 1 dari 75 pertanyaan diambil alih ("Baby udah ready for solids belum, patokannya usia atau milestone?" → daftar milestone, padahal FAQ 7); pola tidak diubah berdasarkan temuan ini.
-- **Opsional, belum ada:** `data/konten/aktivitas_stimulasi.csv` (usia_bulan_min, usia_bulan_max, domain, aktivitas, sumber, url). Tanpa file ini Wippy menjawab jujur belum punya datanya.
+- **Opsional, belum ada:** `data/konten/aktivitas_stimulasi.csv` (usia_bulan_min, usia_bulan_max, domain, aktivitas, sumber, url). Tanpa file ini Wippy menjawab belum punya datanya. Wippy belum memakai kegiatan di `referensi/stimulasi_milestone.csv`, yang hanya tampil di halaman Milestone.
 
 **Komponen keselamatan aplikasi: `core/darurat.py` (19 Desember 2026). TERPISAH dari evaluasi chatbot v3.** Aturan regex yang dijalankan paling awal, sebelum deteksi bawaan chatbot, lapisan konteks, dan retrieval. Tanda mengikuti KB001–KB004, KB006, KB007, dan KB010; `chatbot/` tidak diubah.
 
@@ -263,6 +263,9 @@ Rekomendasi WHO digunakan sebagai referensi. Jadwal yang ditampilkan di aplikasi
 - **Status Tinggi Badan menurut Umur (H/A) diklasifikasikan oleh model ML yang dilatih sendiri oleh tim** (lihat Bagian 5). Status: **Sedang dikerjakan** (model sudah dipilih dan terhubung ke halaman Pertumbuhan di Streamlit; tampilan di browser perlu diverifikasi tim).
 - Z-Score WHO juga dihitung dan ditampilkan sebagai informasi pendukung (contoh: "Z-Score tinggi badan menurut umur: −2,48") serta digunakan untuk grafik pertumbuhan. Z-Score WHO tidak menggantikan model ML.
 - Berat Badan menurut Umur dan Berat Badan menurut Panjang/Tinggi Badan: **Belum dimulai.** Keduanya tidak memerlukan ML dan dapat dihitung langsung dari tabel LMS WHO. Garis pada grafik pertumbuhan dapat menggunakan kolom SD pada tabel WHO.
+- **Lingkar kepala menurut umur (sesi G, 20 Desember 2026): Selesai (lulus uji otomatis dan Chrome headless; data perlu dicek tim).** `core/lingkar_kepala.py`, **rumus LMS WHO, bukan ML**, dengan tabel `referensi/who_hcfa_0_5_lms.csv` (0–60 bulan) dan interpolasi linear antarbulan. Kategori: z < −2 di bawah, −2 sampai 2 dalam, z > 2 di atas rentang normal. |z| > 5 ditolak sebagai kemungkinan salah ukur. Label tidak memakai istilah diagnosis dan tidak berwarna merah.
+  - Wajib diisi bersama tinggi badan; ubah `WAJIB_LINGKAR_KEPALA` untuk menjadikannya opsional. Pengukuran lama tanpa lingkar kepala tetap terbaca dan tampil "–".
+  - Tampil di kartu hasil, grafik (median, −2, +2), riwayat, kartu anak di Beranda, dan jawaban Wippy `hasil_pertumbuhan`.
 
 **B. Pemantauan Milestone Perkembangan — Sedang dikerjakan (halaman checklist selesai dan lulus uji otomatis; pengingat check-in belum ada)**
 
@@ -279,7 +282,22 @@ Berbasis aturan (bukan ML).
 - **Penyimpanan:** field `milestone` di `data/profil.json`: `checklist` (`{usia: {teks milestone: "terlihat" | "belum"}}`) dan `riwayat` (tanggal, usia, jumlah). Satu check-in per tanggal dan kelompok usia. Data tidak punya id, jadi kuncinya teks milestone: **jika teks di CSV diubah, jawaban lamanya tidak terbaca lagi**.
 - Jika ada "Belum terlihat" di kelompok yang sedang dibuka, tampil dua kartu ringkas: (1) RISK022 + RISK023 digabung, isi lengkap di pop up; (2) "Kapan perlu konsultasi?" berisi 2–3 poin dari kolom `kapan_ke_tenaga_kesehatan` (RISK022, RISK024, RISK025), dengan pop up berisi RISK024, RISK025, dan `milestone_kapan_konsultasi.csv`. RISK025 hanya untuk umur 9–30 bulan, sesuai kolom usianya. RISK023 memuat kata "keterlambatan" karena teks data ditampilkan apa adanya; kata-kata aplikasi sendiri tidak memakainya.
 - Domain gerak tidak dipecah karena data CDC tidak membedakan motorik kasar dan halus. Label domain di jawaban Wippy ikut berubah.
-- "Ide aktivitas" hanya tampil jika `aktivitas_stimulasi.csv` ada.
+- Kartu "Ide aktivitas" di Checklist hanya tampil jika `aktivitas_stimulasi.csv` ada. Kegiatan di Hasil Perkembangan dan bantuan per butir memakai file itu jika ada; jika tidak, memakai `referensi/stimulasi_milestone.csv`.
+
+**Hasil Perkembangan (sesi G, 20 Desember 2026):** tab kedua di halaman Milestone dan kartu di Beranda. Aturannya di `core/perkembangan.py`, datanya di `referensi/` (lihat `referensi/SUMBER.md`). **Berbasis aturan buatan aplikasi, belum divalidasi secara klinis.**
+
+| Tingkat | Syarat |
+| --- | --- |
+| Sesuai usia | semua butir usia ini dicek; yang belum terlihat masih dalam rentang WHO |
+| Belum lengkap | masih ada butir usia ini yang belum dicek, tanpa tanda di bawah |
+| Perlu dipantau | ada butir usia ini yang belum terlihat dan tidak punya batas WHO |
+| Disarankan konsultasi | batas atas WHO (persentil 99) terlewati, butir kelompok usia sebelumnya masih belum terlihat, atau kemampuan yang dulu ada kini hilang |
+
+- Lima butir gerak CDC dipasangkan dengan empat kemampuan WHO. Pasangan ini dibuat asisten AI: **Perlu diverifikasi**. Pada kelompok 12 bulan ("Berdiri dengan berpegangan", batas 11,4) dan 18 bulan ("Berjalan sendiri", batas 17,6), batasnya sudah lewat saat anak masuk kelompok itu, jadi "belum terlihat" langsung berarti konsultasi.
+- **Catatan metodologi:** CDC menganjurkan bertindak jika ada milestone yang belum tercapai. Tingkat "Perlu dipantau" lebih longgar dari itu, sehingga aplikasi selalu menambahkan bahwa orang tua yang khawatir tidak perlu menunggu.
+- Catatan lama yang tidak diperbarui (masih "belum" di kelompok usia sebelumnya) ikut memicu konsultasi, kecuali kemampuan yang sama sudah ditandai terlihat di kelompok yang lebih tua.
+- Pilihan "Dulu sudah bisa, sekarang tidak lagi" disimpan sebagai `"hilang"`. Riwayat check-in menyimpan `hasil` saat itu; check-in lama tidak memilikinya.
+- `stimulasi_milestone.csv`: 98 kegiatan dari saran CDC; kutipan aslinya dicocokkan dengan dokumen sumber, tetapi terjemahan dan pembagian domain dibuat asisten AI: **Perlu diverifikasi**. Usia 9, 12, 18, dan 36 bulan memakai buklet CDC edisi lama dan daftar periksa 2021.
 
 **C. Rekomendasi Artikel Edukasi — Belum dimulai**
 
@@ -452,12 +470,12 @@ Aturan tambahan:
 
 Pertanyaan tentang REST API buatan sendiri tidak lagi relevan, karena backend Flask dibatalkan.
 
-### 6.1 Aplikasi Streamlit: Tahap 1, 1.5, dan sesi C1–F — Sedang dikerjakan (kode selesai dan lulus uji otomatis; tampilan di browser perlu diverifikasi)
+### 6.1 Aplikasi Streamlit: Tahap 1, 1.5, dan sesi C1–G — Sedang dikerjakan (kode selesai dan lulus uji otomatis; tampilan di browser perlu diverifikasi)
 
 Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.py`
 
 - **Layar pembuka dan pengenalan (sesi C2):** `core/pembuka.py`, dipanggil `app.py` sebelum halaman. Splash adalah lapisan CSS di atas halaman (1,5 detik + pudar 0,4 detik, tombol "Mulai"), sekali per sesi; memuat ulang browser memunculkannya lagi karena `st.session_state` baru. Waktunya dihitung di browser, bukan di server: versi dengan `st.fragment(run_every=...)` bisa habis sebelum sempat terlihat. Pengenalan 4 langkah hanya jika belum ada profil (3 langkah tanpa formulir jika dibuka lagi dari Profil).
-- **Profil:** nama, tanggal lahir, dan jenis kelamin. Formulir dan validasinya di `core/profile_form.py`, dipakai juga oleh pengenalan. Tanggal lahir wajib dan tidak boleh di masa depan. Umur ditulis "1 tahun 3 bulan", atau "5 bulan 3 hari" di bawah 1 tahun. **Penyimpanan hanya mendukung satu anak**, jadi semua halaman memakai profil yang sama. Halaman lain menampilkan tombol ke Profil jika profil belum diisi.
+- **Profil:** nama, tanggal lahir, dan jenis kelamin. Formulir dan validasinya di `core/profile_form.py`, dipakai juga oleh pengenalan. Tanggal lahir wajib dan tidak boleh di masa depan. Umur ditulis "1 tahun 3 bulan", atau "5 bulan 3 hari" di bawah 1 tahun. **Beberapa anak (sesi G):** paling banyak 5 (`MAKS_ANAK`), dengan catatan terpisah. `child_picker()` di Beranda dan Profil hanya tampil jika anaknya lebih dari satu; semua halaman memakai anak yang aktif. Mengganti anak juga mengosongkan percakapan Wippy dan isian yang belum disimpan. Tambah dan hapus anak ada di Profil. Halaman lain menampilkan tombol ke Profil jika profil belum diisi.
 - **Batas usia 0–60 bulan:** mulai genap 61 bulan (`is_over_age()`), semua halaman menampilkan `st.info`; formulir pengukuran dan kartu hasil hilang, sedangkan riwayat, grafik, imunisasi, dan milestone tetap bisa dibuka.
 - **Pesan galat:** `app.py` menampilkan `error_card()` jika halaman gagal dimuat (rincian di terminal). `saving()` menampilkan toast "Tersimpan ✓" atau pesan ramah jika file tidak bisa ditulis. Tanggal rusak di `profil.json` diperlakukan seperti JSON rusak (dicadangkan).
 - **Pertumbuhan:** umur dihitung dalam hari → `GrowthPredictor.predict(age_days=...)`; kartu hasil, Z-Score WHO, keyakinan model, disclaimer, grafik WHO (z = −3, −2, 0, +2; rentang 0–24 atau 0–60 bulan), dan riwayat yang bisa dihapus per baris. Kartu hasil memuat kategori, arti, saran, tanggal, "Standar: WHO Child Growth Standards 2006", disclaimer, dan tombol "Tanya Wippy tentang hasil ini" (menjelaskan pengukuran di kartu itu). Berat badan hanya dicatat dan diberi label belum dinilai. Jika status model berbeda dari rumus WHO, perbedaan itu ditampilkan. Satu tanggal hanya boleh punya satu pengukuran.
@@ -466,13 +484,15 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 - **Imunisasi:** lihat Fitur 2 di Bagian 3. **Milestone:** lihat Fitur 3B. **Wippy:** lihat Fitur 1. **Knowledge Hub:** lihat Fitur 4.
 - **Navigasi bawah:** Beranda, Tumbuh, Wippy, Imunisasi, Profil. Milestone dan Knowledge Hub dibuka dari Beranda atau dari chat.
 - **Alamat langsung:** buka aplikasi lewat `http://localhost:8501`. Jika alamat halaman (misalnya `/imunisasi`) dibuka langsung sebelum Beranda pernah dimuat sejak server menyala, Streamlit memakai mode lama folder `pages/`, sehingga CSS, navigasi bawah, dan tombol Kembali tidak muncul. Belum diperbaiki.
+- **Format penyimpanan versi 2 (sesi G):** `{"versi": 2, "aktif": id, "anak": [{"id", "profil", "pengukuran", "imunisasi", "milestone"}]}`, sama untuk mode lokal dan publik. File versi 1 dimigrasi di memori; saat pertama kali ditulis ulang, aslinya disalin ke `data/profil.sebelum-multi-anak.json` (tidak pernah ditimpa; masuk `.gitignore`). Jika penyalinan gagal, data tidak ditulis. Kode lama tidak bisa membaca versi 2 dan akan menganggapnya rusak.
+  - Anak aktif berlaku per sesi browser. Jika anak yang sedang dibuka dihapus dari tab lain, penyimpanan dibatalkan dengan pesan (`AnakTidakAda`), bukan ditulis ke anak lain.
 - **Penyimpanan:** `data/profil.json` hanya berisi data mentah; umur, status, dan Z-Score dihitung ulang saat ditampilkan. File ini berisi data pribadi anak: jangan dimasukkan ke Git. Folder proyek berada di OneDrive, sehingga file ini dapat ikut tersinkron ke cloud.
 - Pengaturan: `.streamlit/config.toml` mematikan statistik penggunaan Streamlit. Akses dari luar komputer ini ditolak oleh `core/storage.py` dalam mode lokal (lihat "Siap deploy" di bawah). Font disimpan di `static/fonts/` (tidak butuh internet; lihat sesi F).
 - **Desain (Tahap 1.5):** bingkai HP 430px, navigasi bawah tetap (`st.navigation(position="hidden")` + `bottom_nav()`), header dengan maskot Tippy, kartu ikon, chip kategori, dan kartu status pastel. Maskot memakai gambar dari `assets/tippy/` (lihat Bagian 6.2). `toolbarMode = "minimal"` menyembunyikan tombol Deploy.
 - **Keputusan warna (sesi D):** merah hanya untuk pesan darurat Wippy, peringatan KIPI gawat, serta hasil Pendek/Sangat pendek (kartu hasil dan RISK012 di Beranda; kartu hasil "Pendek" bernada oranye). Artikel, milestone, dan imunisasi di Beranda netral. Warna utama tombol `#2F6B45` (sebelumnya `#6B9E78`, kontras teks putihnya kurang). Teks caption, sudut kolom isian, dan expander diseragamkan di `style.css`; ruang kanan grafik ditambah supaya "0 (median)" tidak terpotong.
 - **Bug grafik (Tahap 1.5):** `padding=12` membuat Streamlit gagal menggambar grafik ("Cannot create property 'bottom' on number '12'"). Padding sudah dihapus; jangan mengisi padding Altair dengan angka tunggal. Sudah dicek lewat Chrome headless (19 Desember 2026): grafik tergambar dan tidak ada error JavaScript. AppTest sendiri tidak menjalankan JavaScript.
 - **Penanganan input tidak wajar (diperbaiki 19 Desember 2026):** halaman menangkap `ValueError`, bukan `InputError`. Setelah Streamlit memuat ulang modul, predictor di cache masih memakai kelas `InputError` lama sehingga `except InputError` tidak cocok. Pengukuran yang ditolak tidak disimpan.
-- **Uji otomatis (`tests/uji_aplikasi.py`, mode `predict`, `pages`, `maskot`, `imunisasi`, `milestone`, `konteks`, `darurat`, `wippy`, `info`, `pembuka`, `beranda`, `skenario`, `publik`, dan `tampilan`; 20 Desember 2026, 14 mode lulus):** semua halaman berjalan tanpa error (Streamlit AppTest), alur simpan/hapus/validasi, contoh prediksi, dan kurva WHO cocok dengan rumus di `growth_predictor.py`, dan spesifikasi grafik tanpa padding berupa angka. Mode `info` juga memeriksa bahwa Knowledge Hub bebas warna merah. Perpindahan halaman di AppTest melewati `app.py`, kecuali lewat `buka()` di mode `tampilan` dan `publik`, yang memaksanya memakai `st.navigation`; tombol Kembali dan footer diuji dengan cara itu. Navigasi bawah tetap dicek di browser. Cek Chrome headless sesi C1 (lebar 430 dan 360px, profil contoh): tanpa error, tanpa geser samping, dan pop up berhenti di atas navigasi bawah. Jangan menjalankan semua mode sekaligus: 12 proses bersamaan menghabiskan memori (maksimal sekitar 4). Sesi D dicek dengan cara yang sama di 430 dan 360px: semua halaman, pop up Milestone, chip kategori, tombol Kembali, dan navigasi bawah tidak menutupi isi. Sesi C2 dicek dengan cara yang sama pada salinan aplikasi (splash, pengenalan, Beranda, Pertumbuhan, Wippy, Knowledge Hub, anak di atas 60 bulan).
+- **Uji otomatis (`tests/uji_aplikasi.py`, mode `predict`, `pages`, `maskot`, `imunisasi`, `milestone`, `konteks`, `darurat`, `wippy`, `info`, `pembuka`, `beranda`, `skenario`, `publik`, `tampilan`, `milestone_hasil`, `lingkar_kepala`, dan `multi_anak`; 20 Desember 2026, 17 mode lulus):** semua halaman berjalan tanpa error (Streamlit AppTest), alur simpan/hapus/validasi, contoh prediksi, dan kurva WHO cocok dengan rumus di `growth_predictor.py`, dan spesifikasi grafik tanpa padding berupa angka. Mode `info` juga memeriksa bahwa Knowledge Hub bebas warna merah. Perpindahan halaman di AppTest melewati `app.py`, kecuali lewat `buka()` di mode `tampilan` dan `publik`, yang memaksanya memakai `st.navigation`; tombol Kembali dan footer diuji dengan cara itu. Navigasi bawah tetap dicek di browser. Cek Chrome headless sesi C1 (lebar 430 dan 360px, profil contoh): tanpa error, tanpa geser samping, dan pop up berhenti di atas navigasi bawah. Jangan menjalankan semua mode sekaligus: 12 proses bersamaan menghabiskan memori (maksimal sekitar 4). Sesi D dicek dengan cara yang sama di 430 dan 360px: semua halaman, pop up Milestone, chip kategori, tombol Kembali, dan navigasi bawah tidak menutupi isi. Sesi C2 dicek dengan cara yang sama pada salinan aplikasi (splash, pengenalan, Beranda, Pertumbuhan, Wippy, Knowledge Hub, anak di atas 60 bulan). Sesi G: alur tambah anak, ganti anak, ukur, check-in, Hasil Perkembangan, dan hapus anak, pada mode lokal dan publik, 430 dan 360px.
 
 - **Uji skenario Wippy (sesi D):** 10 kasus, hasil apa adanya di `tests/hasil_uji_wippy.md`: 8 sesuai, 2 tidak sesuai ("Anakku suka lepeh makanan…" mendapat saran MPASI, bukan FAQ 12; "Umur segini harusnya anakku sudah bisa apa aja?" dijawab cadangan karena lapisan konteks tidak mengenalinya). Pola dan chatbot tidak diubah karenanya. Ini uji fungsi, bukan ukuran akurasi.
 
@@ -481,7 +501,7 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 - **Teks:** tiga lapis, yaitu Fredoka 600 (judul halaman, "Halo, nama!"), Plus Jakarta Sans 600–700 (heading, judul kartu, tombol), dan Nunito 400 (isi; penekanan 700). Semuanya berlisensi SIL OFL, subset latin dari Google Fonts, didaftarkan di `.streamlit/config.toml` (`[[theme.fontFaces]]`, `enableStaticServing`). Ukuran, warna teks, jarak, sudut, dan bayangan diatur lewat variabel di awal `style.css`.
 - **Kontras:** dihitung di browser untuk semua teks di tujuh halaman; semuanya minimal 4,5:1 (teks besar 3:1). Warna terracotta `#A3532B` hanya untuk label kecil, bukan peringatan.
 - **Footer** (`footer()` di `core/ui.py`): nama pembuat di setiap halaman dan pengenalan. Dibuat sebelum isi halaman dan diletakkan paling bawah lewat CSS `order`, supaya tetap ada saat halaman memanggil `st.stop()`.
-- **FAQ aplikasi** (`core/faq_aplikasi.py`): 8 pertanyaan tentang cara memakai aplikasi, di bawah Beranda (juga tanpa profil). Terpisah dari `chatbot/faq.csv`. Jawaban tentang penyimpanan data mengikuti mode yang aktif.
+- **FAQ aplikasi** (`core/faq_aplikasi.py`): 11 pertanyaan tentang cara memakai aplikasi, di bawah Beranda (juga tanpa profil). Terpisah dari `chatbot/faq.csv`. Jawaban tentang penyimpanan data mengikuti mode yang aktif.
 - **Tab:** chip Beranda, kategori Knowledge Hub, dan "Lompat ke usia" berupa satu baris yang digeser ke samping; ukurannya tidak berubah saat dipilih. Skrip kecil di footer (`GESER_TAB`) menggeser tab yang baru dipilih ke tengah. Kelompok usia Milestone tetap berupa kotak pilihan.
 - **Animasi:** isi halaman masuk 220 ms (`page_transition()`). Pembungkus navigasi bawah dan splash harus dikecualikan, karena `transform` merusak `position: fixed`. Semua animasi mati jika `prefers-reduced-motion` aktif.
 
@@ -564,7 +584,7 @@ Aplikasi harus:
 - Perhitungan Berat Badan menurut Umur dan Berat Badan menurut Panjang/Tinggi Badan, beserta grafiknya
 - Pengingat check-in milestone
 - Pengingat/notifikasi imunisasi dan `vaksin_deskripsi.csv`
-- `aktivitas_stimulasi.csv` (data aktivitas untuk Wippy)
+- `aktivitas_stimulasi.csv` (opsional; kegiatan dari CDC di `referensi/` sudah dipakai sebagai bawaan)
 - Pengujian aplikasi dengan pengguna
 
 ## 9. Langkah Berikutnya (berurutan)
@@ -572,10 +592,10 @@ Aplikasi harus:
 1. Mengonfirmasi pertanyaan `HAZ_WHO` di Bagian 6 kepada dosen.
 2. Memeriksa tampilan Streamlit Tahap 1.5 di browser (termasuk grafik), termasuk Beranda dan interaksi sesi C1.
 3. Chatbot FAQ: (a) anggota tim menulis set uji baru tanpa membuka faq.csv atau set validasi (`chatbot/TEMPLATE_test_tim.csv` + `chatbot/daftar_topik_faq.md`), lalu menjalankan `python chatbot/evaluate_chatbot.py check --file ...` dan, jika bersih, `test --file ...` **satu kali**. Hasilnya menjadi angka resmi v3. (b) Memverifikasi 40 jawaban di `chatbot/faq.csv` terhadap sumber resmi. (c) Memperbanyak FAQ hingga 100–200 pasang. Ini pekerjaan paling lama, karena kontennya tidak bisa dibuat otomatis dengan kode. `val_questions.csv` dan `val2_questions.csv` hanya untuk validasi.
-4. Memverifikasi data milestone terhadap dokumen CDC, memverifikasi data imunisasi terhadap Kepmenkes, dan mengisi `vaksin_deskripsi.csv`.
+4. Memverifikasi isi `referensi/` (lihat `SUMBER.md`) dan data milestone terhadap dokumen CDC dan WHO, memverifikasi data imunisasi terhadap Kepmenkes, dan mengisi `vaksin_deskripsi.csv`.
 5. Membuat perhitungan dan grafik Berat Badan menurut Umur dan Berat Badan menurut Panjang/Tinggi Badan.
 6. Push ke GitHub dan deploy ke Streamlit Community Cloud (langkah di README.md), lalu memastikan baris "Versi demo" muncul di footer.
-7. Memeriksa tampilan sesi C2, D, dan F di browser (splash, pengenalan, Beranda, pop up Milestone, font, tab, FAQ, footer).
+7. Memeriksa tampilan sesi C2, D, F, dan G di browser (splash, pengenalan, Beranda, pop up Milestone, Hasil Perkembangan, lingkar kepala, pilihan anak, font, tab, FAQ, footer).
 
 ## 10. Struktur Repositori (bagian utama)
 
@@ -595,6 +615,8 @@ ML/
 │   ├── darurat.py                 # tanda bahaya lapisan aplikasi, dijalankan paling awal
 │   ├── wippy_context.py           # lapisan konteks Wippy (regex), terpisah dari chatbot v3
 │   ├── faq_aplikasi.py            # FAQ cara memakai aplikasi (Beranda)
+│   ├── perkembangan.py            # aturan Hasil Perkembangan dan kegiatan stimulasi
+│   ├── lingkar_kepala.py          # Z-Score dan kategori lingkar kepala (rumus WHO)
 │   ├── storage.py                 # simpan/muat data/profil.json, atau session_state saja (mode publik)
 │   ├── ui.py                      # header, kartu, chip, navigasi bawah, format teks, cek profil
 │   └── growth_chart.py            # kurva WHO dan grafik Altair
@@ -605,6 +627,7 @@ ML/
 ├── tests/hasil_uji_wippy.md       # hasil 10 skenario Wippy, ditulis oleh mode `skenario`
 ├── .streamlit/config.toml         # warna tema dan pengaturan server
 ├── data/konten/                   # CSV konten (imunisasi, risk_awareness, milestone, dll.)
+├── referensi/                     # tabel lingkar kepala WHO, aturan milestone, kegiatan stimulasi, SUMBER.md
 ├── data/profil.json               # dibuat saat profil disimpan; data pribadi, jangan masuk Git
 ├── requirements.txt               # paket aplikasi, versi persis dari .venv
 ├── requirements-dev.txt           # tambahan untuk notebook dan eksperimen

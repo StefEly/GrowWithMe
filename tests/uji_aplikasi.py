@@ -7,6 +7,8 @@
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py milestone_hasil (tiga tingkat kesimpulan, bantuan per butir, kehilangan kemampuan, data lama)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py lingkar_kepala (Z-Score terhadap tabel WHO, wajib diisi, tidak wajar, data lama)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py multi_anak (data per anak terpisah, ganti/tambah/hapus anak, migrasi format lama dan cadangannya, tab lain, mode publik)
+    .venv\\Scripts\\python.exe tests/uji_aplikasi.py foto_profil (256px tanpa metadata, file ditolak, ganti dan hapus, per anak, mode publik tanpa tulisan ke disk)
+    .venv\\Scripts\\python.exe tests/uji_aplikasi.py form_reset (formulir kosong setelah tersimpan, isian tetap ada saat ditolak, kartu profil, tambah dan ubah anak)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py konteks   (lapisan konteks Wippy: intent, umur, tanpa profil, tawaran)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py darurat   (tanda bahaya lapisan aplikasi: kalimat darurat dan bukan darurat)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py wippy     (halaman chat: urutan jawaban, saran, darurat, privasi)
@@ -26,7 +28,7 @@ from pathlib import Path
 root, part = Path(__file__).resolve().parent.parent, sys.argv[1]
 os.chdir(root); sys.path.insert(0, str(root)); sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
-assert part in ("predict", "pages", "maskot", "imunisasi", "milestone", "konteks", "darurat", "wippy", "info", "pembuka", "beranda", "skenario", "publik", "tampilan", "milestone_hasil", "lingkar_kepala", "multi_anak"), part
+assert part in ("predict", "pages", "maskot", "imunisasi", "milestone", "konteks", "darurat", "wippy", "info", "pembuka", "beranda", "skenario", "publik", "tampilan", "milestone_hasil", "lingkar_kepala", "multi_anak", "foto_profil", "form_reset"), part
 os.environ.pop("GWM_PUBLIC_MODE", None)  # uji lain selalu memakai mode lokal
 from unittest.mock import PropertyMock, patch
 from streamlit.runtime.context import ContextProxy
@@ -42,6 +44,9 @@ def di_luar_halaman(f):  # uji memanggil storage langsung; salinan data di sessi
     return jalankan
 for _n in ("save_profile", "get_profile", "add_measurement", "delete_measurement", "get_measurements", "get_children", "add_child", "active_id", "delete_child", "set_active"): setattr(storage, _n, di_luar_halaman(getattr(storage, _n)))
 def anak_aktif(d): return next((a for a in d["anak"] if a["id"] == d["aktif"]), None) if "anak" in d else d  # format lama: datanya sendiri
+def tersimpan(at):  # toast yang ditunda sampai setelah st.rerun(); yang menampilkannya app.py, yang dilewati AppTest setelah pindah halaman
+    from core.ui import TOAST_TUNDA
+    ada = [t.value for t in at.toast] + ([at.session_state[TOAST_TUNDA]] if TOAST_TUNDA in at.session_state else []); return "Tersimpan ✓" in ada
 def isi_file(): return json.loads(storage.DATA_PATH.read_text(encoding="utf-8"))
 
 if part == "predict":
@@ -585,7 +590,7 @@ elif part == "pages":
     at.button[0].click().run(); ok(at, "profil kosong"); assert at.warning
     dob = date.today() - timedelta(days=548)
     at.text_input[0].set_value("<b>Budi</b>"); at.date_input[0].set_value(dob); at.radio[0].set_value("laki-laki")
-    at.button[0].click().run(); ok(at, "simpan profil"); assert at.toast[0].value == "Tersimpan ✓"
+    at.button[0].click().run(); ok(at, "simpan profil"); assert tersimpan(at) and not at.text_input
     assert "&lt;b&gt;Budi" in html(at)
     print(storage.DATA_PATH.read_text(encoding="utf-8"))
     at.switch_page("pages/beranda.py").run(); ok(at, "beranda")
@@ -627,7 +632,7 @@ elif part == "pages":
         kartu = next(h.proto.body for h in at.get("html") if "gwm-status-label" in h.proto.body)
         assert ("gwm-maskot" in kartu) == (lab == "Normal"), lab  # maskot hanya untuk status Normal
         assert all(t in kartu for t in ("Artinya", "Saran", "Standar: WHO Child Growth Standards 2006", "bukan diagnosis")) and ("puskesmas" in kartu.split("Standar:")[0]) == (lab != "Normal")
-        assert at.toast[0].value == "Tersimpan ✓"
+        assert tersimpan(at) and "sudah tersimpan" in at.success[0].value
     baris = [h.proto.body for h in at.get("html") if "gwm-baris" in h.proto.body]
     assert len(baris) == 4 and {b.count("<span>") for b in baris} == {5} and "****" not in [m.value for m in at.markdown]  # judul + 3 data, kolom sama
     assert n() == 3 and any("Berat badan hanya dicatat" in c.value for c in at.caption)
@@ -636,11 +641,11 @@ elif part == "pages":
     next(b for b in at.button if b.label == "🗑️").click().run(); ok(at, "dialog hapus"); assert n() == 3
     next(b for b in at.button if b.label == "Ya, hapus").click().run(); ok(at, "hapus"); assert n() == 2
     at.switch_page("pages/profil.py").run()
-    at.date_input[0].set_value(date.today()); at.button[0].click().run(); ok(at, "lahir setelah pengukuran"); assert at.warning
+    at.button(key="ubah_data").click().run(); at.date_input[0].set_value(date.today()); next(b for b in at.button if b.label == "Simpan profil").click().run(); ok(at, "lahir setelah pengukuran"); assert at.warning
     storage.DATA_PATH.write_text("{rusak", encoding="utf-8")
     at2 = app(); ok(at2, "json rusak"); assert at2.warning
     print([f.name for f in storage.DATA_PATH.parent.iterdir()])
-elif part in ("pembuka", "beranda", "publik", "tampilan", "milestone_hasil", "lingkar_kepala", "multi_anak"):
+elif part in ("pembuka", "beranda", "publik", "tampilan", "milestone_hasil", "lingkar_kepala", "multi_anak", "foto_profil", "form_reset"):
     import re
     from html import escape
     from streamlit.testing.v1 import AppTest
@@ -727,7 +732,7 @@ if part == "pembuka":
     storage._write = gagal
     baik(at.radio(key="imun_status_IMN01").set_value("sudah").run()); assert at.toast[0].value == ui.GAGAL_SIMPAN and len(at.toast) == 1
     ke(at, "pertumbuhan"); at.number_input[0].set_value(76.0); at.number_input[2].set_value(46.0); baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run()); assert at.toast[0].value == ui.GAGAL_SIMPAN
-    ke(at, "profil"); baik(at.button[0].click().run()); assert at.toast[0].value == ui.GAGAL_SIMPAN and tmp.read_bytes() == isi
+    polos(ke(at, "profil"), "ubah_data"); baik(next(b for b in at.button if b.label == "Simpan profil").click().run()); assert at.toast[0].value == ui.GAGAL_SIMPAN and tmp.read_bytes() == isi
     storage._write = tulis_asli; print("ok gagal menyimpan")
     asli, konten.KB_PATH = konten.KB_PATH, Path("tidak_ada.csv")
     at = app(); assert "gwm-galat" in html(at) and "Traceback" not in html(at) and "tidak_ada" not in html(at); konten.KB_PATH = asli; print("ok halaman gagal dimuat")
@@ -849,7 +854,7 @@ elif part == "publik":
     def data(at): return anak_aktif(at.session_state[storage.SESSION_KEY])
     def isi(at, nama, bulan, tinggi, dosis):  # lewat halaman, seperti pengunjung sungguhan
         ke(at, "profil"); at.text_input[0].set_value(nama); at.date_input[0].set_value(lahir(bulan)); at.radio[0].set_value("laki-laki")
-        baik(at.button[0].click().run()); assert at.toast[0].value == "Tersimpan ✓"
+        baik(at.button[0].click().run()); assert tersimpan(at)
         ke(at, "pertumbuhan"); at.number_input[0].set_value(tinggi); at.number_input[2].set_value(46.5)
         baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run()); assert "gwm-status-label" in html(at)
         ke(at, "imunisasi"); baik(at.radio(key=f"imun_status_{dosis}").set_value("sudah").run())
@@ -1035,7 +1040,7 @@ elif part == "lingkar_kepala":
         assert f"Lingkar kepala: {ui.format_number(cm)} cm, {label.lower()}" in j["teks"] and (j["wajah"] is None) == (not aman)
     assert jumlah() == 4 and "51,5<br>di atas" in html(at) and "43,5<br>di bawah" in html(at) and "47,4<br>normal" in html(at)
     assert "lingkar kepala di atas rentang normal" in next(h.proto.body for h in app().get("html") if "gwm-dasbor-nama" in h.proto.body); print("ok kartu hasil, riwayat, Beranda, dan Wippy")
-    lk.WAJIB_LINGKAR_KEPALA = False; at = ke(app(), "pertumbuhan"); isi(at, 80.0, None, 30); assert jumlah() == 5 and at.toast[0].value == "Tersimpan ✓"; lk.WAJIB_LINGKAR_KEPALA = True; print("ok satu konstanta untuk wajib atau opsional")
+    lk.WAJIB_LINGKAR_KEPALA = False; at = ke(app(), "pertumbuhan"); isi(at, 80.0, None, 30); assert jumlah() == 5 and tersimpan(at); lk.WAJIB_LINGKAR_KEPALA = True; print("ok satu konstanta untuk wajib atau opsional")
     storage.save_profile("Budi", lahir(4), "laki-laki"); at = ke(app(), "pertumbuhan"); assert "gwm-galat" not in html(at) and at.warning; print("ok riwayat yang menjadi tidak wajar setelah profil diubah")
 elif part == "multi_anak":
     from core import ui
@@ -1044,10 +1049,11 @@ elif part == "multi_anak":
     def pilih(at, nama):
         g = at.button_group(key="pilih_anak"); i = next(a["id"] for a in at.session_state[storage.SESSION_KEY]["anak"] if a["profil"]["nama"] == nama)
         return baik(g.set_value(i).run())
+    def kartu_anak(at): return next(h.proto.body for h in at.get("html") if "Tanggal lahir: " in h.proto.body)
     def teks(at): return re.sub(r"base64,[\w+/=]+", "", html(at)) + " ".join(str(getattr(x, "value", "")) for x in (*at.markdown, *at.caption, *at.header, *at.subheader))
     def anak(nama): return next(a for a in isi_file()["anak"] if a["profil"]["nama"] == nama)
     def tambah(at, nama, bulan, kelamin):
-        klik(ke(at, "profil"), "tambah_anak"); at.text_input(key="profil_nama_baru").set_value(nama); at.date_input(key="profil_lahir_baru").set_value(lahir(bulan)); at.radio(key="profil_kelamin_baru").set_value(kelamin)
+        klik(ke(at, "profil"), "tambah_anak"); at.text_input[0].set_value(nama); at.date_input[0].set_value(lahir(bulan)); at.radio[0].set_value(kelamin)
         return baik(next(b for b in at.button if b.label == "Simpan anak baru").click().run())
     def isi(at, tinggi, kepala, dosis, usia, jawab):
         ke(at, "pertumbuhan"); at.number_input[0].set_value(tinggi); at.number_input[2].set_value(kepala); baik(next(b for b in at.button if b.label.startswith("Simpan")).click().run())
@@ -1081,7 +1087,7 @@ elif part == "multi_anak":
     profil_baru(18); at = app(); assert not at.get("button_group") or all(g.key != "pilih_anak" for g in at.get("button_group"))
     isi(at, 81.0, 47.4, "IMN01", 18, "terlihat"); budi = anak("Budi")
     tambah(at, "Ani", 12, "perempuan"); assert at.session_state[ui.TOAST_TUNDA] == "Tersimpan ✓" and not at.toast and [x["profil"]["nama"] for x in isi_file()["anak"]] == ["Budi", "Ani"] and anak("Ani")["id"] == isi_file()["aktif"]
-    assert anak("Ani")["pengukuran"] == [] and anak("Ani")["imunisasi"] == {} and at.text_input[0].value == "Ani" and at.date_input[0].value == lahir(12)
+    assert anak("Ani")["pengukuran"] == [] and anak("Ani")["imunisasi"] == {} and not at.text_input and "Ani" in kartu_anak(at) and ui.format_date(lahir(12)) in kartu_anak(at)
     assert "gwm-empty" in html(ke(at, "pertumbuhan")); isi(at, 74.0, 45.0, "IMN02", 12, "belum")
     assert anak("Budi") == budi and [p["tinggi_cm"] for p in anak("Ani")["pengukuran"]] == [74.0] and list(anak("Ani")["imunisasi"]) == ["IMN02"] and list(anak("Ani")["milestone"]["checklist"]) == ["12"]
     print("ok tambah anak, data terpisah")
@@ -1091,10 +1097,10 @@ elif part == "multi_anak":
         ke(at, "imunisasi"); assert at.session_state[f"imun_status_{dosis}"] == "sudah" and at.session_state[f"imun_status_{'IMN02' if dosis == 'IMN01' else 'IMN01'}"] is None and lain not in teks(at)
         ke(at, "milestone"); assert at.session_state[f"ms_{bulan}_0"] == ("terlihat" if nama == "Budi" else "belum") and lain not in teks(at)
         ke(at, "wippy"); baik(at.chat_input[0].set_value("hasil pertumbuhan anakku").run()); assert cm in teks(at) and nama in teks(at) and lain not in teks(at)
-        ke(at, "profil"); assert at.text_input[0].value == nama and at.date_input[0].value == lahir(bulan)
+        ke(at, "profil"); assert nama in kartu_anak(at) and lain not in kartu_anak(at); klik(at, "ubah_data"); assert at.text_input[0].value == nama and at.date_input[0].value == lahir(bulan)
         assert "Halo, " + nama in html(app())  # pilihan diingat saat dibuka lagi
     pilih(ke(at, "beranda"), "Budi"); assert "hasil pertumbuhan anakku" not in teks(ke(at, "wippy")); print("ok ganti anak mengubah isi semua halaman")
-    pilih(ke(at, "profil"), "Ani"); assert at.text_input[0].value == "Ani"; at.text_input[0].set_value("Ani Putri"); baik(next(b for b in at.button if b.label == "Simpan profil").click().run())
+    pilih(ke(at, "profil"), "Ani"); klik(at, "ubah_data"); assert at.text_input[0].value == "Ani"; at.text_input[0].set_value("Ani Putri"); baik(next(b for b in at.button if b.label == "Simpan profil").click().run())
     assert anak("Ani Putri")["pengukuran"] and anak("Budi") == budi; print("ok ubah profil satu anak")
 
     # Tab lain: tetap pada anaknya sendiri, dan tidak menulis ke anak yang salah
@@ -1102,7 +1108,7 @@ elif part == "multi_anak":
     assert "IMN03" in anak("Budi")["imunisasi"] and "IMN03" not in anak("Ani Putri")["imunisasi"]
     ke(b, "pertumbuhan"); klik(ke(at, "profil"), "anak_hapus"); assert len(isi_file()["anak"]) == 2
     pilih(ke(at, "profil"), "Budi"); budi, ani = anak("Budi"), anak("Ani Putri"); klik(at, "anak_hapus"); assert "Budi" in at.text[0].value; klik(at, "anak_hapus_ya")
-    assert isi_file()["anak"] == [ani] and at.text_input[0].value == "Ani Putri" and "dihapus" in at.session_state[ui.TOAST_TUNDA]  # ditampilkan app.py, yang dilewati AppTest
+    assert isi_file()["anak"] == [ani] and "Ani Putri" in kartu_anak(at) and "dihapus" in at.session_state[ui.TOAST_TUNDA]  # ditampilkan app.py, yang dilewati AppTest
     b.date_input[0].set_value(hari_ini - timedelta(days=3)); b.number_input[0].set_value(81.0); b.number_input[2].set_value(47.0); baik(next(x for x in b.button if x.label.startswith("Simpan")).click().run())
     assert isi_file()["anak"] == [ani] and "belum disimpan" in b.session_state[ui.TOAST_TUNDA] and "Budi" not in teks(b) and "Ani Putri" in teks(b); print("ok hapus satu anak, anak lain utuh, tab lain tidak salah tulis")
 
@@ -1127,4 +1133,116 @@ elif part == "multi_anak":
     assert nama(a) == ["Cici", "Eka"] and nama(b) == ["Fajar"] and [len(k["pengukuran"]) for k in a.session_state[storage.SESSION_KEY]["anak"]] == [0, 1] and not list(tmp.parent.iterdir())
     s = app(); s.session_state[storage.SESSION_KEY] = lama; s.run(); assert "Halo, Budi!" in html(ke(s, "beranda"))  # sesi lama masih memegang format versi 1
     del os.environ["GWM_PUBLIC_MODE"]; print("ok mode publik, dua pengunjung terpisah")
+elif part == "foto_profil":
+    from io import BytesIO
+    from PIL import Image
+    from core.foto import MAKS_MB, SISI, FotoDitolak, process_photo
+    folder = tmp.parent / "foto"
+    def contoh(warna, ukuran=(600, 400), fmt="JPEG", **simpan):
+        b = BytesIO(); Image.new("RGBA" if fmt != "JPEG" else "RGB", ukuran, warna).save(b, fmt, **simpan); return b.getvalue()
+    def buka_foto(isi): g = Image.open(BytesIO(isi)); g.load(); return g
+    def mirip(piksel, warna): return all(abs(a - b) < 12 for a, b in zip(piksel, warna))
+    # EXIF dengan lokasi GPS, orientasi 6 (diputar 90 derajat), dan komentar
+    g = Image.new("RGB", (600, 300), "blue"); g.paste("red", (0, 0, 300, 300)); e = g.getexif(); e[0x0112] = 6; e[0x010F] = "MerekKamera"; e.get_ifd(0x8825).update({1: "S", 2: (6.0, 12.0, 30.0)})
+    b = BytesIO(); g.save(b, "JPEG", exif=e, comment=b"rahasia", quality=95); asal = b.getvalue(); assert buka_foto(asal).getexif().get_ifd(0x8825) and b"MerekKamera" in asal and b"rahasia" in asal
+    isi = process_photo(asal); h = buka_foto(isi)
+    assert h.format == "JPEG" and h.size == (SISI, SISI) == (256, 256) and not h.getexif() and not {"exif", "comment", "icc_profile", "xmp"} & set(h.info) and b"MerekKamera" not in isi and b"rahasia" not in isi and b"Exif" not in isi
+    assert mirip(h.getpixel((128, 20)), (254, 0, 0)) and mirip(h.getpixel((128, 235)), (0, 0, 254)); print("ok 256 px persegi, orientasi benar, tanpa EXIF, GPS, dan komentar")  # merah di kiri menjadi di atas
+    for fmt in ("PNG", "WEBP"): assert buka_foto(process_photo(contoh((0, 255, 0, 255), (50, 900), fmt))).size == (256, 256)
+    assert mirip(buka_foto(process_photo(contoh((0, 0, 0, 0), fmt="PNG"))).getpixel((9, 9)), (255, 255, 255))  # transparan menjadi putih
+    def ditolak(isi):
+        try: process_photo(isi); return ""
+        except FotoDitolak as e: return str(e)
+    gif = BytesIO(); Image.new("RGB", (9, 9)).save(gif, "GIF")
+    assert all("tidak bisa dibaca" in ditolak(x) for x in (b"", b"bukan gambar", asal[:len(asal) // 2], gif.getvalue(), b"<svg/>")) and f"{MAKS_MB} MB" in ditolak(b"x" * (MAKS_MB * 1024 * 1024 + 1))
+    assert "Resolusi" in ditolak(contoh("white", (9000, 6000), quality=10)); print("ok bukan gambar, rusak, terlalu besar, dan jenis lain ditolak")
+
+    MERAH, BIRU, HIJAU = (contoh(w) for w in ("red", "blue", "lime"))
+    def gambar(at): return re.findall(r'gwm-foto" src="data:image/jpeg;base64,([^"]+)" alt="([^"]+)"', html(at))
+    def warna(at): import base64; return buka_foto(base64.b64decode(gambar(at)[0][0])).getpixel((128, 128))
+    def simpan(at, label): return baik(next(b for b in at.button if b.label == label).click().run())
+    def unggah(at, isi, nama="a.jpg"): klik(at, "ganti_foto"); return baik(at.file_uploader[0].set_value((nama, isi, "image/jpeg")).run())
+    def ganti(at, isi): unggah(at, isi); return klik(at, "foto_simpan")
+    def tambah(at, nama, bulan, isi=None):
+        klik(ke(at, "profil"), "tambah_anak"); at.text_input[0].set_value(nama); at.date_input[0].set_value(lahir(bulan)); at.radio[0].set_value("perempuan")
+        if isi: at.file_uploader[0].set_value(("a.png", isi, "image/png"))
+        return simpan(at, "Simpan anak baru")
+    def pilih(at, nama): return baik(at.button_group(key="pilih_anak").set_value(next(a["id"] for a in at.session_state[storage.SESSION_KEY]["anak"] if a["profil"]["nama"] == nama)).run())
+    def berkas(): return sorted(p.name for p in folder.iterdir()) if folder.exists() else []
+    def anak(nama): return next(a for a in isi_file()["anak"] if a["profil"]["nama"] == nama)
+
+    profil_baru(18); at = ke(app(), "profil"); assert not gambar(at) and "👶" in html(at) and "foto_hapus" not in kunci(at)
+    klik(at, "ganti_foto"); assert any("Foto disimpan di perangkat ini." in c.value for c in at.caption) and at.button(key="foto_simpan").disabled
+    baik(at.file_uploader[0].set_value(("a.jpg", b"bukan gambar", "image/jpeg")).run()); assert "tidak bisa dibaca" in at.warning[0].value and at.button(key="foto_simpan").disabled and berkas() == []
+    baik(at.file_uploader[0].set_value(("a.jpg", asal, "image/jpeg")).run()); assert "gwm-pratinjau" in html(at) and berkas() == []; klik(at, "foto_simpan"); assert tersimpan(at)
+    budi = anak("Budi"); assert berkas() == [f"{budi['id']}.jpg"] and budi["foto"] == berkas()[0] and "base64" not in tmp.read_text(encoding="utf-8") and tmp.stat().st_size < 2000
+    h = buka_foto((folder / budi["foto"]).read_bytes()); assert h.size == (256, 256) and not h.getexif() and gambar(at)[0][1] == "Foto Budi" and "👶" not in next(x.proto.body for x in at.get("html") if "Tanggal lahir: " in x.proto.body)
+    ganti(at, BIRU); assert mirip(warna(at), (0, 0, 254)) and len(berkas()) == 1; assert mirip(warna(app()), (0, 0, 254)); print("ok unggah, pratinjau, ganti; tampil di Profil dan Beranda")
+    storage.save_profile("Budi", lahir(19), "laki-laki"); assert anak("Budi")["foto"] and mirip(warna(app()), (0, 0, 254))  # ubah data tidak menghapus foto
+
+    tambah(at, "Ani", 12, contoh("lime", fmt="PNG")); assert len(berkas()) == 2 and mirip(warna(at), (0, 255, 0)); pilih(at, "Budi"); assert mirip(warna(at), (0, 0, 254))
+    gaya = next(x.proto.body for x in at.get("html") if "st-key-pilih_anak" in x.proto.body and "nth-of-type" in x.proto.body); assert gaya.count("background-image") == 2 and "👶" not in gaya
+    b64 = re.findall(r"base64,([^\"]+)", gaya); assert b64[0] != b64[1]; print("ok dua anak punya foto berbeda, di kartu dan pemilih anak")
+    tambah(at, "Cici", 5, b"bukan gambar"); assert "tidak bisa dibaca" in at.warning[0].value and at.text_input[0].value == "Cici" and len(isi_file()["anak"]) == 2 == len(berkas())
+    tambah(at, "Cici", 5); assert not gambar(at) and len(berkas()) == 2; gaya = next(x.proto.body for x in at.get("html") if "nth-of-type" in x.proto.body and "pilih_anak" in x.proto.body); assert gaya.count("👶") == 1; print("ok foto rusak di formulir tidak menyimpan apa pun")
+    pilih(at, "Budi"); klik(at, "foto_hapus"); assert not gambar(at) and "👶" in html(at) and anak("Budi")["foto"] is None and berkas() == [anak("Ani")["foto"]] and "foto_hapus" not in kunci(at); print("ok hapus foto kembali ke emoji")
+
+    # Gagal menulis: foto lama tetap, foto baru tidak tertinggal. Foto yang tidak bisa dihapus membatalkan penghapusan anak
+    tulis_asli, buang_asli = storage._write, storage._buang_foto
+    def gagal(*a): raise PermissionError("dikunci")
+    storage._write = gagal; ganti(at, MERAH); assert at.toast[0].value == ui.GAGAL_SIMPAN and len(berkas()) == 1
+    storage._write = tulis_asli; pilih(ke(at, "profil"), "Ani"); lama = (folder / anak("Ani")["foto"]).read_bytes(); storage._write = gagal; ganti(at, MERAH); assert (folder / berkas()[0]).read_bytes() == lama
+    storage._write, storage._buang_foto = tulis_asli, gagal; klik(ke(at, "profil"), "anak_hapus"); klik(at, "anak_hapus_ya"); assert at.error and anak("Ani") and len(berkas()) == 1; storage._buang_foto = buang_asli
+    ke(at, "profil"); klik(at, "anak_hapus"); assert "foto" in at.text[0].value; klik(at, "anak_hapus_ya"); assert berkas() == [] and [a["profil"]["nama"] for a in isi_file()["anak"]] == ["Budi", "Cici"]; print("ok hapus anak menghapus fotonya; gagal menulis aman")
+    pilih(ke(at, "profil"), "Budi"); ganti(at, MERAH); (folder / berkas()[0]).unlink(); assert not gambar(app())  # file foto hilang: kembali ke emoji
+    d = isi_file(); [a.pop("foto") for a in d["anak"]]; tmp.write_text(json.dumps(d), encoding="utf-8"); at = ke(app(), "profil"); assert not gambar(at) and "gwm-galat" not in html(at); print("ok data sebelum ada foto tetap terbaca")
+    import subprocess; assert subprocess.run(["git", "check-ignore", "-q", "data/foto/x.jpg"]).returncode == 0
+
+    # Mode publik: hanya di session_state, per pengunjung; unggahan besar pun tidak dititipkan ke file sementara
+    import shutil; shutil.rmtree(tmp.parent); os.environ["GWM_PUBLIC_MODE"] = "1"
+    def awal(nama):
+        x = app(); klik(utama(x), "kenalan_lewati"); ke(x, "profil"); x.text_input[0].set_value(nama); x.date_input[0].set_value(lahir(18)); x.radio[0].set_value("laki-laki"); return simpan(x, "Simpan profil")
+    proyek = lambda: sorted(str(p) for p in (root / "data").rglob("*")); sebelum = proyek()
+    with patch.object(Path, "write_bytes", side_effect=AssertionError("menulis ke disk")), patch.object(os, "replace", side_effect=AssertionError("menulis ke disk")):
+        a, b = awal("Dodi"), awal("Eka"); ganti(a, MERAH); assert mirip(warna(a), (254, 0, 0)) and not gambar(b)
+        klik(a, "ganti_foto"); assert any("Foto hanya tersimpan di tab browser ini." in c.value for c in a.caption)
+        tambah(a, "Fani", 6, contoh("lime", fmt="PNG")); ganti(b, BIRU); assert mirip(warna(a), (0, 255, 0)) and mirip(warna(b), (0, 0, 254)) and len(a.session_state[storage.FOTO_KEY]) == 2
+        klik(a, "anak_hapus"); klik(a, "anak_hapus_ya"); assert len(a.session_state[storage.FOTO_KEY]) == 1 and mirip(warna(a), (254, 0, 0)); klik(a, "foto_hapus"); assert a.session_state[storage.FOTO_KEY] == {} and not gambar(a) and gambar(b)
+        assert not gambar(ke(awal("Baru"), "beranda"))
+    assert not tmp.parent.exists() and proyek() == sebelum; del os.environ["GWM_PUBLIC_MODE"]
+    import asyncio
+    from starlette.requests import Request
+    badan = b'--x\r\nContent-Disposition: form-data; name="file"; filename="a.jpg"\r\nContent-Type: image/jpeg\r\n\r\n' + b"x" * (MAKS_MB * 1024 * 1024) + b"\r\n--x--\r\n"
+    async def terima(): return {"type": "http.request", "body": badan, "more_body": False}
+    async def urai(): f = await Request({"type": "http", "method": "POST", "headers": [(b"content-type", b"multipart/form-data; boundary=x")]}, terima).form(); return f["file"]
+    f = asyncio.run(urai()); assert f.size == MAKS_MB * 1024 * 1024 and not f.file._rolled; print("ok mode publik tidak menulis ke disk, termasuk saat unggahan 5 MB diterima server")
+elif part == "form_reset":
+    def simpan(at, label): return baik(next(b for b in at.button if b.label == label).click().run())
+    def kartu(at): return next((h.proto.body for h in at.get("html") if "Tanggal lahir: " in h.proto.body), "")
+    def isian(at): return at.text_input[0].value, at.date_input[0].value, at.radio[0].value
+    def isi(at, *x): at.text_input[0].set_value(x[0]); at.date_input[0].set_value(x[1]); at.radio[0].set_value(x[2])
+    def tanpa_form(at): return not at.text_input and not at.date_input and not at.radio
+    besok = hari_ini + timedelta(days=1)
+    at = app(); klik(utama(at), "kenalan_lewati"); ke(at, "profil"); assert isian(at) == ("", None, None) and not kartu(at) and "ubah_data" not in kunci(at)
+    isi(at, "Budi", besok, "laki-laki"); simpan(at, "Simpan profil"); assert "masa depan" in at.warning[0].value and isian(at) == ("Budi", besok, "laki-laki") and not tmp.exists()
+    isi(at, "Budi", lahir(18), "laki-laki"); simpan(at, "Simpan profil"); assert tanpa_form(at) and "Budi" in kartu(at) and "1 tahun 6 bulan" in kartu(at) and tersimpan(at); print("ok profil pertama: gagal tetap terisi, berhasil menjadi kartu")
+
+    klik(at, "ubah_data"); assert isian(at) == ("Budi", lahir(18), "laki-laki"); isi(at, " ", besok, "perempuan"); simpan(at, "Simpan profil")
+    assert "Nama anak belum diisi" in at.warning[0].value and isian(at) == (" ", besok, "perempuan") and simpanan()["profil"]["nama"] == "Budi"
+    ke(at, "profil"); klik(at, "ubah_data"); assert isian(at) == ("Budi", lahir(18), "laki-laki")  # ditutup lalu dibuka lagi: data tersimpan, bukan isian yang ditolak
+    isi(at, "Salah", lahir(3), "perempuan"); klik(at, "profil_batal"); assert tanpa_form(at) and "Budi" in kartu(at) and simpanan()["profil"]["nama"] == "Budi"
+    klik(at, "ubah_data"); isi(at, "Budi Putra", lahir(20), "laki-laki"); simpan(at, "Simpan profil"); assert tanpa_form(at) and "Budi Putra" in kartu(at) and ui.format_date(lahir(20)) in kartu(at) and tersimpan(at); print("ok ubah data: terisi, batal, gagal, berhasil")
+
+    klik(at, "tambah_anak"); assert isian(at) == ("", None, None); isi(at, "Ani", None, "perempuan"); simpan(at, "Simpan anak baru"); assert at.warning and isian(at) == ("Ani", None, "perempuan") and len(isi_file()["anak"]) == 1
+    isi(at, "Ani", lahir(12), "perempuan"); simpan(at, "Simpan anak baru"); assert tanpa_form(at) and "Ani" in kartu(at) and simpanan()["profil"]["nama"] == "Ani"
+    klik(at, "tambah_anak"); assert isian(at) == ("", None, None); isi(at, "X", lahir(2), "perempuan"); klik(at, "anak_batal"); assert tanpa_form(at) and len(isi_file()["anak"]) == 2; print("ok tambah anak: kosong, batal, gagal, berhasil")
+
+    ke(at, "pertumbuhan"); angka = lambda: [n.value for n in at.number_input]
+    def ukur(t, b, k, hari=0): at.date_input[0].set_value(hari_ini - timedelta(days=hari)); [n.set_value(v) for n, v in zip(at.number_input, (t, b, k))]; return simpan(at, "Simpan dan lihat hasil")
+    for t, k, pesan in ((None, 45.0, "tinggi"), (74.0, None, "Lingkar kepala"), (74.0, 20.0, "salah ukur"), (150.0, 45.0, "belum disimpan")):
+        ukur(t, 9.0, k, 3); assert pesan in at.warning[0].value and angka() == [t, 9.0, k] and at.date_input[0].value == hari_ini - timedelta(days=3) and simpanan()["pengukuran"] == [] and not at.success
+    ukur(74.0, 9.0, 45.0, 3); assert angka() == [None] * 3 and at.date_input[0].value == hari_ini and "sudah tersimpan" in at.success[0].value and tersimpan(at) and "gwm-status-label" in html(at) and len(simpanan()["pengukuran"]) == 1
+    baik(at.run()); assert not at.success and angka() == [None] * 3 and len(simpanan()["pengukuran"]) == 1
+    ukur(75.0, None, 45.5); assert angka() == [None] * 3 and len(simpanan()["pengukuran"]) == 2 and "75,0 cm" in html(at)
+    ukur(76.0, 9.5, 46.0); assert "Sudah ada pengukuran" in at.warning[0].value and angka() == [76.0, 9.5, 46.0]; print("ok pengukuran: gagal tetap terisi, berhasil dikosongkan dan hasilnya tampil")
 print("LULUS", part)

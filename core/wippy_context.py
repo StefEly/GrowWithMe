@@ -61,7 +61,7 @@ PANDUAN = {
     ),
     "panduan_profil": (
         "Buka halaman Profil, isi nama, tanggal lahir, dan jenis kelamin, lalu tekan \"Simpan profil\". "
-        "Data yang sudah ada bisa diubah di formulir yang sama.",
+        "Data yang sudah ada bisa diubah lewat tombol \"Ubah data\".",
         KE_PROFIL,
     ),
     "panduan_aplikasi": (

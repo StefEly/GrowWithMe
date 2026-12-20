@@ -11,7 +11,7 @@ from core.konten import first_sentence
 from core.models import get_growth_predictor, predict_growth
 from core.ui import (
     GAGAL_SIMPAN, age_limit_info, empty_card, format_age, format_date, format_number, history_header, history_row,
-    icon_card, page_header, require_profile, saving, status_card,
+    icon_card, page_header, require_profile, saving, status_card, toast_later,
 )
 from growth_predictor import DAYS_PER_MONTH, DISCLAIMER, STATUS_INFO
 
@@ -61,20 +61,23 @@ st.markdown(f"**{profil['nama']}** · {format_age(lahir, hari_ini)}")
 
 lewat_usia = age_limit_info(profil, "Pengukuran dan prediksi baru dinonaktifkan; riwayat yang ada tetap bisa dilihat.")
 
+# Nomor di kunci formulir bertambah setelah data tersimpan, sehingga kolomnya kosong lagi. Jika ditolak, isiannya tetap ada.
+form_ke = st.session_state.setdefault("ukur_form_ke", 0)
 kirim = False
 if not lewat_usia:
-    with st.form("form_pengukuran"):
+    with st.form(f"form_pengukuran_{form_ke}"):
         tanggal = st.date_input("Tanggal pengukuran", value=hari_ini, min_value=lahir,
-                                max_value=hari_ini, format="DD/MM/YYYY")
+                                max_value=hari_ini, format="DD/MM/YYYY", key=f"ukur_tanggal_{form_ke}")
         tinggi = st.number_input(
             "Tinggi/panjang badan (cm)", value=None, min_value=0.0, max_value=250.0, step=0.1, format="%.1f",
             help="Di bawah 2 tahun diukur berbaring (panjang badan). Mulai 2 tahun diukur berdiri (tinggi badan).",
+            key=f"ukur_tinggi_{form_ke}",
         )
         berat = st.number_input("Berat badan (kg, opsional)", value=None, min_value=0.5, max_value=60.0,
-                                step=0.1, format="%.1f", help=BERAT_DICATAT)
+                                step=0.1, format="%.1f", help=BERAT_DICATAT, key=f"ukur_berat_{form_ke}")
         kepala = st.number_input(
             "Lingkar kepala (cm)" if lingkar_kepala.WAJIB_LINGKAR_KEPALA else "Lingkar kepala (cm, opsional)",
-            value=None, min_value=0.0, max_value=100.0, step=0.1, format="%.1f",
+            value=None, min_value=0.0, max_value=100.0, step=0.1, format="%.1f", key=f"ukur_kepala_{form_ke}",
         )
         st.caption(CARA_UKUR_KEPALA)
         kirim = st.form_submit_button("Simpan dan lihat hasil", type="primary", width="stretch")
@@ -97,8 +100,16 @@ if kirim:
         except ValueError as e:  # bukan InputError: kelasnya bisa berbeda setelah Streamlit memuat ulang modul
             st.warning(f"{e} Pengukuran ini belum disimpan.")
         else:
-            with saving():
+            tersimpan = False
+            with saving(tunda=True):
                 st.session_state["pengukuran_terakhir"] = storage.add_measurement(tanggal, tinggi, berat, kepala)
+                tersimpan = True
+            if tersimpan:
+                st.session_state["ukur_form_ke"] += 1
+                st.session_state["ukur_info"] = f"Pengukuran {format_date(tanggal)} sudah tersimpan. Hasilnya ada di bawah."
+                st.rerun()
+if info := st.session_state.pop("ukur_info", None):
+    st.success(info, icon="✅")
 
 riwayat = storage.get_measurements()
 if not riwayat:

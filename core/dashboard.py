@@ -6,7 +6,8 @@ from core.immunization import (
 )
 from core.konten import load_milestones, milestone_for_age, milestone_progress
 from core.models import predict_growth
-from core.storage import BELUM_TERLIHAT
+from core.perkembangan import KONSULTASI, evaluate, exact_age
+from core.storage import BELUM_TERLIHAT, HILANG
 from core.ui import CATEGORY_COLORS, age_parts, date_at_age, format_date, is_over_age
 
 HARI_UKUR_ULANG = 30  # lebih dari ini sejak pengukuran terakhir -> RISK016
@@ -53,11 +54,29 @@ def milestone_notice(umur_bulan):
     """Kalimat "N kemampuan ditandai belum terlihat (...)" untuk pop up menu Milestone, atau "" jika tidak ada."""
     # Semua kelompok usia yang sudah dilewati, supaya catatan lama yang belum diperbarui tetap terlihat
     belum = {u: n for u, isi in sorted(storage.get_milestone_checklist().items())
-             if u <= umur_bulan and (n := list(isi.values()).count(BELUM_TERLIHAT))}
+             if u <= umur_bulan and (n := sum(s in (BELUM_TERLIHAT, HILANG) for s in isi.values()))}
     if not belum:
         return ""
     usia = ", ".join(map(str, belum))
     return f"{sum(belum.values())} kemampuan ditandai belum terlihat (checklist usia {usia} bulan)."
+
+
+def development(profil, hari_ini):
+    """Hasil perkembangan anak aktif dari checklist tersimpan, atau None jika umurnya di bawah kelompok pertama."""
+    lahir = profil["tanggal_lahir"]
+    return evaluate(load_milestones(), storage.get_milestone_checklist(), age_parts(lahir, hari_ini)[0],
+                    exact_age((hari_ini - lahir).days))
+
+
+def development_text(hasil):
+    """Satu kalimat ringkas hasil perkembangan untuk kartu di Beranda."""
+    if hasil["tingkat"] == KONSULTASI:
+        return f"{len(hasil['konsultasi'])} kemampuan sebaiknya dibicarakan dengan tenaga kesehatan."
+    total = hasil["terlihat"] + hasil["belum"] + hasil["belum_dicek"]
+    if not hasil["terlihat"] + hasil["belum"]:
+        return f"Isi checklist usia {hasil['usia_label']} dulu untuk melihat hasilnya."
+    teks = f"Checklist usia {hasil['usia_label']}: {hasil['terlihat']} dari {total} sudah terlihat"
+    return teks + (f", {hasil['belum_dicek']} belum dicek." if hasil["belum_dicek"] else ".")
 
 
 def _perhatian(profil, pengukuran, status, tindak_lanjut, hari_ini):

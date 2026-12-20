@@ -143,6 +143,8 @@ h3 { font-size: var(--teks-kartu) !important; }
 /* ---------- Kartu ---------- */
 .gwm-card,
 [data-testid="stForm"],
+.st-key-kartu_checklist,
+.st-key-hasil_beranda,
 .st-key-kartu_grafik,
 [class*="st-key-imun_dosis_"],
 .st-key-riwayat {
@@ -279,15 +281,43 @@ h3 { font-size: var(--teks-kartu) !important; }
 .gwm-domain .gwm-progres { flex: 1 0 100%; margin: 0.3rem 0 0; }
 .gwm-domain .gwm-kecil { flex: 1 0 100%; }
 /* Pilihan aktif dibuat kontras, karena warna bawaannya terlalu pucat */
-[data-testid="stForm"] button[data-variant="segmented_control"][aria-checked="true"] {
+.st-key-kartu_checklist button[data-variant="segmented_control"][aria-checked="true"] {
   background: #2F6B45;
   border-color: #2F6B45;
   color: #FFFFFF;
 }
-[data-testid="stForm"] button[data-variant="segmented_control"][aria-checked="true"] p { color: #FFFFFF; }
-[data-testid="stForm"] button[data-variant="segmented_control"] { min-height: 2.5rem; }
-[data-testid="stForm"] button[data-variant="segmented_control"] p { font-size: 0.88rem; font-weight: 600; }
-[data-testid="stForm"] h3 { padding: 0.6rem 0 0.8rem; }
+.st-key-kartu_checklist button[data-variant="segmented_control"][aria-checked="true"] p { color: #FFFFFF; }
+.st-key-kartu_checklist button[data-variant="segmented_control"] { min-height: 2.5rem; }
+.st-key-kartu_checklist button[data-variant="segmented_control"] p { font-size: 0.88rem; font-weight: 600; }
+.st-key-kartu_checklist h3 { padding: 0.6rem 0 0.8rem; }
+
+/* Bantuan di bawah butir yang belum terlihat */
+.gwm-bantu {
+  padding: var(--jarak-3);
+  border-radius: var(--sudut-kecil);
+  background: #FBF1D6;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.gwm-bantu > div + div { margin-top: 0.4rem; }
+.gwm-bantu b { color: var(--warna-heading); font-weight: 700; }
+.gwm-bantu ul { margin-bottom: 0; }
+.gwm-bantu-konsultasi { background: #FCE6CF; }
+/* Hasil Perkembangan: hijau, kuning, terracotta; merah hanya untuk darurat */
+.gwm-hasil .gwm-chip { display: inline-block; margin: 0.35rem 0 0.2rem; }
+.gwm-hasil-label { margin: 0.35rem 0; font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+.gwm-hasil-domain .gwm-card-body { margin-top: 0.6rem; }
+.gwm-hasil-domain ul { margin-bottom: 0; }
+.gwm-hasil-riwayat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jarak-2);
+  margin-top: var(--jarak-2);
+  font-size: 0.88rem;
+}
+[data-testid="stTabs"] [role="tab"] p { font-family: var(--font-heading); font-size: var(--teks-isi); font-weight: 600; }
 
 /* ---------- Kotak informasi ---------- */
 .gwm-kecil {

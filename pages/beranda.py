@@ -5,12 +5,12 @@ from datetime import date
 import streamlit as st
 
 from core import storage
-from core.dashboard import milestone_notice, summary
+from core.dashboard import development, development_text, milestone_notice, summary
 from core.faq_aplikasi import app_faq
 from core.konten import home_articles, load_articles, milestone_article
 from core.ui import (
-    age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard, faq_list,
-    format_age, notice_card, open_article, page_header, require_profile, tippy_icon,
+    age_limit_info, age_parts, article_body, article_card, article_thumb, category_chips, child_dashboard,
+    development_card, faq_list, format_age, notice_card, open_article, page_header, require_profile, tippy_icon,
 )
 
 # (kunci CSS, ikon, judul, keterangan, halaman tujuan)
@@ -51,11 +51,17 @@ page_header("GrowWithMe!", "Teman orang tua baru dalam memantau tumbuh kembang a
 
 profil = require_profile(tampilkan_faq)
 hari_ini = date.today()
+st.session_state.pop("ms_tab", None)  # menu Milestone membuka tab Checklist
 
 age_limit_info(profil, "Prediksi pertumbuhan dinonaktifkan; catatan yang sudah ada tetap bisa dilihat.")
 
 baris, perhatian = summary(profil, hari_ini)
 child_dashboard(profil["nama"], format_age(profil["tanggal_lahir"], hari_ini), baris)
+
+hasil = development(profil, hari_ini)
+if hasil and development_card(development_text(hasil), hasil["tingkat"]):
+    st.session_state["ms_tab"] = "Hasil Perkembangan"  # dibaca pages/milestone.py
+    st.switch_page("pages/milestone.py")
 
 artikel = {a["id"]: a for a in load_articles()}
 if perhatian:

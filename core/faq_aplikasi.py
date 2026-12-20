@@ -33,6 +33,11 @@ def app_faq(publik):
          "Anak di bawah 2 tahun diukur berbaring (panjang badan). Mulai 2 tahun, anak diukur berdiri (tinggi badan). "
          "Lepaskan sepatu dan hiasan rambut, lalu pastikan kepala, punggung, dan tumitnya lurus. Pengukuran paling akurat "
          "dilakukan dengan alat ukur standar di posyandu atau puskesmas."),
+        ("Apa arti Hasil Perkembangan di halaman Milestone?",
+         "Hasilnya merangkum checklist yang Parents isi. \"Sesuai usia\" berarti kemampuan usia ini sudah terlihat atau masih "
+         "dalam rentang wajar. \"Perlu dipantau\" berarti ada yang belum terlihat, jadi coba kegiatannya dan isi lagi bulan "
+         "depan. \"Disarankan konsultasi\" berarti ada yang sebaiknya dibicarakan dengan tenaga kesehatan. \"Belum lengkap\" "
+         "berarti masih ada yang belum dicek. Ini bukan diagnosis, dan setiap anak berkembang dengan kecepatannya sendiri."),
         ("Jadwal imunisasinya mengikuti apa?",
          "Jadwalnya mengikuti program pemerintah, yaitu Kepmenkes HK.01.07/MENKES/1098/2024, dari lahir sampai usia "
          "18 bulan. Tetap ikuti catatan di Buku KIA dan arahan tenaga kesehatan."),

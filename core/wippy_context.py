@@ -55,7 +55,7 @@ PANDUAN = {
     ),
     "panduan_milestone": (
         "Buka Milestone dari Beranda. Daftarnya mengikuti umur di profil. Pilih \"Sudah terlihat\" atau "
-        "\"Belum terlihat\", lalu tekan \"Simpan check-in\". Ringkasan dan riwayatnya tampil di halaman yang sama.",
+        "\"Belum terlihat\", lalu tekan \"Simpan check-in\". Kesimpulan dan riwayatnya ada di tab Hasil Perkembangan.",
         KE_MILESTONE,
     ),
     "panduan_profil": (

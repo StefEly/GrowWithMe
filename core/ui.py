@@ -57,6 +57,20 @@ DOSE_STYLE = {
     "Belum tercatat": ("#ECEAE4", "#55605A", "📝", "Belum tercatat — cocokkan dengan Buku KIA"),
 }
 
+# Tingkat hasil perkembangan (core/perkembangan.py) -> (latar, warna teks, ikon, label, arti). Tidak memakai merah.
+DEVELOPMENT_STYLE = {
+    "sesuai": ("#E3F0E3", "#2F6B45", "✅", "Sesuai usia",
+               "Kemampuan di checklist usia ini sudah terlihat, atau masih dalam rentang wajar."),
+    "belum_lengkap": ("#ECEAE4", "#55605A", "📝", "Belum lengkap",
+                      "Masih ada kemampuan yang belum dicek, jadi hasilnya belum bisa disimpulkan."),
+    "pantau": ("#FBF1D6", "#6F5200", "👀", "Perlu dipantau",
+               "Ada kemampuan usia ini yang belum terlihat. Coba kegiatan di bawah, lalu isi lagi bulan depan. "
+               "Jika Parents khawatir, tidak perlu menunggu untuk bertanya."),
+    "konsultasi": ("#FCE6CF", "#8F4A05", "🩺", "Disarankan konsultasi",
+                   "Ada kemampuan yang sebaiknya dibicarakan dengan tenaga kesehatan di posyandu, puskesmas, atau dokter "
+                   "anak. Parents bisa meminta skrining perkembangan. Ini belum tentu berarti ada masalah."),
+}
+
 _BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 
 
@@ -521,6 +535,73 @@ def milestone_summary(judul, progres):
             f'{progress_bar(terlihat, total, f"{nama}: {teks}")}<div class="gwm-kecil">{" · ".join(sisa)}</div></div>'
         )
     st.html(f'<div class="gwm-card"><div class="gwm-card-title">{escape(judul)}</div>{baris}</div>')
+
+
+def _chip_hasil(tingkat):
+    latar, warna, ikon, label, _ = DEVELOPMENT_STYLE[tingkat]
+    return f'<span class="gwm-chip" style="background:{latar};color:{warna}">{ikon} {label}</span>'
+
+
+def development_card(teks, tingkat):
+    """Kartu ringkas di Beranda. Mengembalikan True saat tombolnya ditekan. Tanpa maskot."""
+    with st.container(key="hasil_beranda"):
+        st.html(
+            f'<div class="gwm-hasil"><div class="gwm-card-title">Hasil Perkembangan</div>{_chip_hasil(tingkat)}'
+            f'<div class="gwm-card-body">{escape(teks)}</div></div>'
+        )
+        return st.button("Lihat hasil", key="buka_hasil", width="stretch")
+
+
+def development_summary(tingkat, meta):
+    """Kartu kesimpulan keseluruhan. Maskot hanya untuk "Sesuai usia"."""
+    latar, warna, ikon, label, arti = DEVELOPMENT_STYLE[tingkat]
+    maskot = tippy("wajah_berbinar", UKURAN_KARTU) if tingkat == "sesuai" else ""
+    st.html(
+        f'<div class="gwm-card gwm-hasil-utama" style="background:{latar}"><div class="gwm-status-head"><div>'
+        f'<div class="gwm-status-meta">{_teks(meta)}</div>'
+        f'<div class="gwm-hasil-label" style="color:{warna}">{ikon} {label}</div></div>{maskot}</div>'
+        f'<div class="gwm-card-body">{arti}</div></div>'
+    )
+
+
+def development_domain(d, kegiatan):
+    """Kartu hasil satu domain. d: isi evaluate()["domain"]; kegiatan: daftar teks, ditampilkan jika ada yang belum terlihat."""
+    def butir(isi, rincian):
+        return _daftar([f"{b['teks']} ({rincian(b)})" if rincian(b) else b["teks"] for b in isi])
+
+    batas = lambda b: f"masih dalam rentang WHO sampai {format_number(b['batas'])} bulan"
+    isi = "".join(
+        f'<div class="gwm-card-body gwm-balon-daftar"><b>{judul}</b>{daftar}</div>'
+        for judul, daftar in (
+            ("Bicarakan dengan tenaga kesehatan", butir(d["konsultasi"], lambda b: b["alasan"])),
+            ("Pantau dan latih", butir(d["pantau"], lambda b: "")),
+            ("Belum terlihat, masih wajar", butir(d["wajar"], batas)),
+            ("Kegiatan yang bisa dicoba", _daftar(kegiatan) if d["konsultasi"] or d["pantau"] or d["wajar"] else ""),
+        ) if daftar
+    )
+    st.html(
+        f'<div class="gwm-card gwm-hasil-domain"><div class="gwm-card-head"><span class="gwm-card-title">{escape(d["nama"])}</span>'
+        f'{_chip_hasil(d["tingkat"])}</div><div class="gwm-kecil">{d["terlihat"]} terlihat · {d["belum"]} belum terlihat · '
+        f'{d["belum_dicek"]} belum dicek</div>{isi}</div>'
+    )
+
+
+def development_history(perubahan):
+    """Urutan hasil antar check-in. perubahan: [(tanggal, tingkat)] dari yang paling lama."""
+    baris = "".join(
+        f'<div class="gwm-hasil-riwayat"><span>{format_date(t)}</span>{_chip_hasil(tingkat)}</div>' for t, tingkat in perubahan
+    )
+    st.html(f'<div class="gwm-card"><div class="gwm-card-title">Perubahan hasil</div>{baris}</div>')
+
+
+def milestone_help(bagian, konsultasi=False):
+    """Kotak kecil di bawah butir yang belum terlihat. bagian: [(label, teks atau daftar)]; konsultasi: nada terracotta."""
+    isi = "".join(
+        f'<div><b>{escape(label)}:</b> {escape(teks)}</div>' if isinstance(teks, str)
+        else f'<div class="gwm-balon-daftar"><b>{escape(label)}</b>{_daftar(teks)}</div>'
+        for label, teks in bagian
+    )
+    st.html(f'<div class="gwm-bantu{" gwm-bantu-konsultasi" if konsultasi else ""}">{isi}</div>')
 
 
 def risk_card(r):

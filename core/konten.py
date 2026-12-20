@@ -6,7 +6,7 @@ from itertools import groupby
 import pandas as pd
 
 from core.immunization import KONTEN_DIR, load_risks
-from core.storage import BELUM_TERLIHAT, TERLIHAT
+from core.storage import BELUM_TERLIHAT, HILANG, TERLIHAT
 
 KB_PATH = KONTEN_DIR / "knowledge_base.csv"
 MILESTONE_PATH = KONTEN_DIR / "milestone_cdc_per_usia.csv"
@@ -190,7 +190,7 @@ def milestone_progress(per_domain, jawaban):
     hasil = []
     for nama, isi in per_domain:
         status = [jawaban.get(m) for m in isi]
-        hasil.append((nama, status.count(TERLIHAT), status.count(BELUM_TERLIHAT), len(isi)))
+        hasil.append((nama, status.count(TERLIHAT), status.count(BELUM_TERLIHAT) + status.count(HILANG), len(isi)))
     return hasil
 
 

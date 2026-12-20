@@ -4,6 +4,7 @@
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py maskot    (helper tippy: gambar ada, tidak ada, dan rusak)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py imunisasi (jadwal, expander usia, 3 status simpanan, migrasi centang lama, imunisasi kejar, KIPI)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py milestone (checklist CDC, progres, riwayat check-in, kartu dan pop up konsultasi)
+    .venv\\Scripts\\python.exe tests/uji_aplikasi.py milestone_hasil (tiga tingkat kesimpulan, bantuan per butir, kehilangan kemampuan, data lama)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py konteks   (lapisan konteks Wippy: intent, umur, tanpa profil, tawaran)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py darurat   (tanda bahaya lapisan aplikasi: kalimat darurat dan bukan darurat)
     .venv\\Scripts\\python.exe tests/uji_aplikasi.py wippy     (halaman chat: urutan jawaban, saran, darurat, privasi)
@@ -23,7 +24,7 @@ from pathlib import Path
 root, part = Path(__file__).resolve().parent.parent, sys.argv[1]
 os.chdir(root); sys.path.insert(0, str(root)); sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
-assert part in ("predict", "pages", "maskot", "imunisasi", "milestone", "konteks", "darurat", "wippy", "info", "pembuka", "beranda", "skenario", "publik", "tampilan"), part
+assert part in ("predict", "pages", "maskot", "imunisasi", "milestone", "konteks", "darurat", "wippy", "info", "pembuka", "beranda", "skenario", "publik", "tampilan", "milestone_hasil"), part
 os.environ.pop("GWM_PUBLIC_MODE", None)  # uji lain selalu memakai mode lokal
 from unittest.mock import PropertyMock, patch
 from streamlit.runtime.context import ContextProxy
@@ -247,7 +248,7 @@ elif part == "milestone":
     baik(tombol(at).click().run()); assert "Belum ada yang diisi" in at.toast[0].value and "milestone" not in simpanan(); print("ok kosong tidak disimpan")
     isi(at, _18_0="terlihat", _18_5="terlihat"); m = simpanan()["milestone"]; teks = [t for _, x in kelompok(18)["per_domain"] for t in x]
     assert m["checklist"] == {"18": {teks[0]: "terlihat", teks[5]: "terlihat"}} and not konsultasi(at) and at.toast[0].value == "Tersimpan ✓"
-    assert m["riwayat"] == [{"tanggal": hari_ini.isoformat(), "usia_bulan": 18, "terlihat": 2, "belum": 0, "total": 14}]
+    assert m["riwayat"] == [{"tanggal": hari_ini.isoformat(), "usia_bulan": 18, "terlihat": 2, "belum": 0, "total": 14, "hasil": "belum_lengkap"}]
     h = aman(at); assert "1 dari 5 sudah terlihat" in h and "1 dari 2 sudah terlihat" in h and h.count("gwm-domain") == 4; print("ok simpan dan progres per domain")
     assert simpanan()["imunisasi"] == {"IMN01": {"tanggal": None}} and len(simpanan()["pengukuran"]) == 1
     isi(at, _18_1="belum"); assert konsultasi(at) and len(simpanan()["milestone"]["riwayat"]) == 1  # hari yang sama digabung
@@ -625,7 +626,7 @@ elif part == "pages":
     storage.DATA_PATH.write_text("{rusak", encoding="utf-8")
     at2 = app(); ok(at2, "json rusak"); assert at2.warning
     print([f.name for f in storage.DATA_PATH.parent.iterdir()])
-elif part in ("pembuka", "beranda", "publik", "tampilan"):
+elif part in ("pembuka", "beranda", "publik", "tampilan", "milestone_hasil"):
     import re
     from html import escape
     from streamlit.testing.v1 import AppTest
@@ -889,7 +890,7 @@ elif part == "tampilan":
     for hal in HAL:
         k = kembali(buka(at, hal)); assert len(k) == (hal != "beranda") and all(x.page in ("", "beranda") for x in k), (hal, k)
     print("ok tombol Kembali di setiap halaman selain Beranda")
-    tanya = [q for q, _ in app_faq(False)]; assert 7 <= len(tanya) <= 9 and len(set(tanya)) == len(tanya)
+    tanya = [q for q, _ in app_faq(False)]; assert 7 <= len(tanya) <= 11 and len(set(tanya)) == len(tanya)
     for publik in (False, True):
         if publik: os.environ["GWM_PUBLIC_MODE"] = "1"
         at = app()
@@ -903,4 +904,77 @@ elif part == "tampilan":
     for f in tema["theme"]["fontFaces"]:
         p = root / f["url"].removeprefix("app/"); assert p.read_bytes()[:4] == b"wOF2" and (p.parent / f"{p.name.split('-')[0]}-OFL.txt").exists(), p
     assert "fonts.googleapis" not in (root / "assets" / "style.css").read_text(encoding="utf-8"); print("ok file font dan lisensi")
+elif part == "milestone_hasil":
+    import csv
+    from core import perkembangan as pk
+    kel = konten.load_milestones(); isi = {k["usia_bulan"]: [m for _, x in k["per_domain"] for m in x] for k in kel}
+    gerak, aturan = pk.load_guides(); MERAH = "gwm-gawat|#F9DEDA|#8F352D|notis_merah"
+    # Data referensi: setiap kelompok usia dan domain punya 2-3 kegiatan bersumber; semua ditandai perlu dicek tim
+    r = list(csv.DictReader(open(pk.REFERENSI_DIR / "stimulasi_milestone.csv", encoding="utf-8-sig")))
+    for u in isi:
+        for d in konten.DOMAIN: assert 2 <= sum(int(x["kelompok_usia"]) == u and x["domain"] == d for x in r) <= 3, (u, d)
+    p = list(csv.DictReader(open(pk.REFERENSI_DIR / "milestone_panduan.csv", encoding="utf-8-sig")))
+    assert all(x["sumber"] and x["url"].startswith("https://") and x["status_verifikasi"] == "perlu dicek tim" for x in r + p)
+    assert {x["kemampuan_who"]: (float(x["rentang_awal_bulan"]), float(x["batas_wajar_bulan"])) for x in p if x["jenis"] == "gerak_who"} == {
+        "Duduk tanpa bantuan": (3.8, 9.2), "Berdiri dengan bantuan": (4.8, 11.4), "Merangkak dengan tangan dan lutut": (5.2, 13.5),
+        "Berjalan dengan bantuan": (6.0, 13.7), "Berdiri sendiri": (6.9, 16.9), "Berjalan sendiri": (8.2, 17.6)}  # tabel WHO 2006
+    assert all(m in isi[u] for u, m in gerak) and len(gerak) == 5 and {"butir_lain", "kehilangan_kemampuan", "prematur"} == set(aturan); print("ok data referensi:", len(r), "kegiatan")
+
+    def nilai(umur, c): return pk.evaluate(kel, c, int(umur), umur)
+    def semua(u, **ubah): return {u: {**{m: "terlihat" for m in isi[u]}, **{isi[u][int(i[1:])]: s for i, s in ubah.items()}}}
+    def butir(h, k): return [b["teks"] for d in h["domain"] for b in d[k]]
+    n = lambda u, m: isi[u].index(m)
+    RAMBAT, JALAN15, JALAN18, DUDUK, GELAS = "Berjalan merambat berpegangan furnitur", "Berjalan beberapa langkah sendiri", "Berjalan sendiri", "Duduk tanpa ditopang", "Minum dari gelas terbuka"
+    assert nilai(1, {}) is None and nilai(18, {})["tingkat"] == "belum_lengkap" and nilai(18, {18: {isi[18][0]: "terlihat"}})["tingkat"] == "belum_lengkap"
+    assert all(nilai(u, semua(u))["tingkat"] == "sesuai" for u in isi)
+    h = nilai(18, semua(18, _0="belum")); assert h["tingkat"] == "pantau" and butir(h, "pantau") == [isi[18][0]] and [d["tingkat"] for d in h["domain"]] == ["pantau", "sesuai", "sesuai", "sesuai"] and (h["terlihat"], h["belum"], h["belum_dicek"]) == (13, 1, 0)
+    for umur, c, harap in ((12.5, {12: RAMBAT}, "sesuai"), (13.7, {12: RAMBAT}, "sesuai"), (13.8, {12: RAMBAT}, "konsultasi"), (9.1, {9: DUDUK}, "sesuai"), (9.3, {9: DUDUK}, "konsultasi"),
+                           (17.5, {15: JALAN15}, "sesuai"), (17.7, {15: JALAN15}, "konsultasi"), (18.0, {18: JALAN18}, "konsultasi")):
+        (u, m), = c.items(); h = nilai(umur, semua(u, **{f"_{n(u, m)}": "belum"})); assert h["tingkat"] == harap and butir(h, "wajar" if harap == "sesuai" else "konsultasi") == [m], (umur, m, h["tingkat"])
+    h = nilai(18, {**semua(18), **semua(15, _0="belum")}); assert h["tingkat"] == "konsultasi" and h["konsultasi"][0]["usia"] == 15
+    h = nilai(18, {15: {isi[15][0]: "belum"}}); assert h["tingkat"] == "konsultasi"  # kelompok sekarang belum diisi
+    assert nilai(18, {**semua(18), 12: {GELAS: "belum"}, 15: {JALAN15: "belum"}})["tingkat"] == "sesuai"  # sudah terlihat di checklist yang lebih baru
+    assert nilai(18, {**semua(18), 24: {isi[24][0]: "belum"}})["tingkat"] == "sesuai"  # belum waktunya
+    for u in (18, 6): h = nilai(18, {**semua(18), **semua(u, _0="hilang")}); assert h["tingkat"] == "konsultasi" and "dulu sudah bisa" in h["konsultasi"][0]["alasan"]
+    print("ok tiga tingkat kesimpulan, batas WHO, kelompok usia sebelumnya, dan kehilangan kemampuan")
+
+    def tulis(bulan, checklist, riwayat=()):
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps({"profil": {"nama": "Budi", "tanggal_lahir": lahir(bulan).isoformat(), "jenis_kelamin": "laki-laki"}, "pengukuran": [],
+                                   "milestone": {"checklist": checklist, "riwayat": list(riwayat)}}), encoding="utf-8")
+    def bantu(at): return [h.proto.body for h in at.get("html") if "gwm-bantu" in h.proto.body]
+    def utama_hasil(at): return next((h.proto.body for h in at.get("html") if "gwm-hasil-utama" in h.proto.body), None)
+    def kartu_hasil(at): return [h.proto.body for h in at.get("html") if "gwm-hasil-domain" in h.proto.body]
+    # Format lama: check-in tanpa "hasil", status hanya terlihat/belum
+    tulis(18, {"18": {m: "terlihat" for m in isi[18]}}, [{"tanggal": (hari_ini - timedelta(days=30)).isoformat(), "usia_bulan": 18, "terlihat": 14, "belum": 0, "total": 14}])
+    at = ke(app(), "milestone"); u = utama_hasil(at); assert "Sesuai usia" in u and "gwm-maskot" in u and "14 dari 14 sudah terlihat" in html(at) and "Perubahan hasil" not in html(at) and not bantu(at)
+    assert [t.label for t in at.tabs] == ["Checklist", "Hasil Perkembangan"] and len(kartu_hasil(at)) == 4; print("ok data lama terbaca")
+    # Bantuan muncul langsung, sebelum disimpan
+    baik(at.segmented_control(key="ms_18_0").set_value("belum").run()); b = bantu(at); assert len(b) == 1 and "Usia umum" in b[0] and "Kapan konsultasi" in b[0]
+    assert all(escape(k) in b[0] for k in pk.stimulation(18)[0][konten.DOMAIN["sosial_emosional"]]) and "Ada perubahan yang belum disimpan." in [c.value for c in at.caption]
+    klik(at, "simpan_checkin"); u = utama_hasil(at); assert "Perlu dipantau" in u and "gwm-maskot" not in u and "Ada perubahan yang belum disimpan." not in [c.value for c in at.caption]
+    k = kartu_hasil(at); assert "Kegiatan yang bisa dicoba" in k[0] and escape(isi[18][0]) in k[0] and "Kegiatan" not in k[1] and "Isi checklist lagi bulan depan" in html(at)
+    assert simpanan()["milestone"]["riwayat"][-1]["hasil"] == "pantau" and "bukan diagnosis" in html(at) and "Perubahan hasil" in html(at)
+    baik(at.checkbox(key="ms_18_0_hilang").check().run()); assert "kehilangan kemampuan" in bantu(at)[0] and "gwm-bantu-konsultasi" in bantu(at)[0]
+    klik(at, "simpan_checkin"); u = utama_hasil(at); assert "Disarankan konsultasi" in u and "gwm-maskot" not in u and simpanan()["milestone"]["checklist"]["18"][isi[18][0]] == "hilang"
+    assert "Ceritakan ini ke tenaga kesehatan" in html(at) and "posyandu, puskesmas, atau dokter anak" in u and not re.search(MERAH, html(at))
+    at = ke(app(), "milestone"); assert at.segmented_control(key="ms_18_0").value == "belum" and at.checkbox(key="ms_18_0_hilang").value and "Ada perubahan yang belum disimpan." not in [c.value for c in at.caption]
+    baik(at.segmented_control(key="ms_18_0").set_value("terlihat").run()); klik(at, "simpan_checkin"); assert "Sesuai usia" in utama_hasil(at) and not bantu(at); print("ok bantuan per butir dan penanda kehilangan kemampuan")
+    tulis(12, {"12": {RAMBAT: "belum"}}); at = ke(app(), "milestone"); assert "sampai ±13,7 bulan" in bantu(at)[0] and "dan sudah lewat" not in bantu(at)[0]
+    # Riwayat hasil antar check-in, satu per tanggal
+    storage.save_checkin(12, {isi[12][0]: "belum"}, 10, hari_ini - timedelta(days=60), "pantau"); storage.save_checkin(9, {isi[9][0]: "terlihat"}, 13, hari_ini, "konsultasi"); storage.save_checkin(12, {m: "terlihat" for m in isi[12]}, 10, hari_ini, "sesuai")
+    assert [x for _, x in pk.history_changes(storage.get_checkins())] == ["pantau", "sesuai"]; at = ke(app(), "milestone")
+    r = next(h.proto.body for h in at.get("html") if "Perubahan hasil" in h.proto.body); assert r.index("Perlu dipantau") < r.index("Sesuai usia"); print("ok riwayat hasil")
+    # Beranda membuka tab hasil; menu Milestone membuka checklist
+    tulis(18, {"15": {isi[15][0]: "belum"}}); at = app(); k = next(h.proto.body for h in at.get("html") if 'class="gwm-hasil"' in h.proto.body)
+    assert "Disarankan konsultasi" in k and "gwm-maskot" not in k and not re.search(MERAH, k); klik(at, "buka_hasil"); assert "<h1>Milestone</h1>" in html(at) and at.session_state["ms_tab"] == "Hasil Perkembangan" and "dari checklist usia 15 bulan" in html(at)
+    ke(at, "beranda"); assert "ms_tab" not in at.session_state
+    tulis(1, {}); at = app(); assert "buka_hasil" not in kunci(at) and "Belum ada hasil" in html(ke(at, "milestone"))
+    tulis(18, {}); at = app(); assert "Belum lengkap" in html(at) and "Belum ada hasil" in html(ke(at, "milestone"))
+    for bulan in range(0, 71, 5): tulis(bulan, {str(u): {m: "belum" for m in isi[u]} for u in isi if u <= bulan}); at = app(); assert "gwm-galat" not in html(at) + html(ke(at, "milestone")), bulan
+    print("ok kartu di Beranda dan semua umur")
+    # Data aktivitas dari tim didahulukan; domain yang tidak diisi tetap memakai CDC
+    asli, konten.AKTIVITAS_PATH = konten.AKTIVITAS_PATH, tmp.parent / "aktivitas_stimulasi.csv"
+    konten.AKTIVITAS_PATH.write_text("usia_bulan_min,usia_bulan_max,domain,aktivitas,sumber,url\n12,23,gerak,Kegiatan tim,Tim,https://contoh.test\n", encoding="utf-8-sig")
+    s = pk.stimulation(18); assert s[0][konten.DOMAIN["gerak"]] == ["Kegiatan tim"] and len(s[0]) == 4 and s[1][0] == ("Tim", "https://contoh.test"); konten.AKTIVITAS_PATH = asli; print("ok aktivitas tim didahulukan")
 print("LULUS", part)

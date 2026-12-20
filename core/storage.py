@@ -9,8 +9,8 @@ Isi file:
   "pengukuran": [{"id": str, "tanggal": "YYYY-MM-DD", "tinggi_cm": float, "berat_kg": float | null}],
   "imunisasi": {"<id dosis, misalnya IMN01>": {"status": "sudah" | "belum", "tanggal": "YYYY-MM-DD" | null}},
   "milestone": {
-    "checklist": {"<usia kelompok, misalnya 18>": {"<teks milestone>": "terlihat" | "belum"}},
-    "riwayat": [{"tanggal": "YYYY-MM-DD", "usia_bulan": int, "terlihat": int, "belum": int, "total": int}]
+    "checklist": {"<usia kelompok, misalnya 18>": {"<teks milestone>": "terlihat" | "belum" | "hilang"}},
+    "riwayat": [{"tanggal": "YYYY-MM-DD", "usia_bulan": int, "terlihat": int, "belum": int, "total": int, "hasil": str}]
   }
 }
 
@@ -18,7 +18,10 @@ Dosis yang belum diisi orang tua ("Belum tercatat") tidak ada di "imunisasi"; mi
 di "checklist". Kompatibel dengan file lama: field yang tidak ada dianggap kosong, dan catatan imunisasi tanpa
 "status" (dulu berupa centang) dibaca sebagai "sudah".
 
-Hanya data mentah yang disimpan. Umur, status, dan Z-Score dihitung ulang saat ditampilkan,
+"hasil" adalah kesimpulan saat check-in itu disimpan (lihat core/perkembangan.py), hanya untuk riwayat; check-in lama
+tidak memilikinya. "belum" di riwayat juga menghitung yang "hilang".
+
+Selain itu hanya data mentah yang disimpan. Umur, status, dan Z-Score dihitung ulang saat ditampilkan,
 sehingga tetap benar jika tanggal lahir atau jenis kelamin di profil diperbaiki.
 """
 
@@ -39,6 +42,7 @@ SESSION_KEY = "gwm_data"
 DOSIS_SUDAH, DOSIS_BELUM = "sudah", "belum"
 # Status milestone yang disimpan
 TERLIHAT, BELUM_TERLIHAT = "terlihat", "belum"
+HILANG = "hilang"  # belum terlihat sekarang, padahal dulu sudah bisa
 
 
 def public_mode():
@@ -186,7 +190,7 @@ def set_immunization(dose_id, status, tanggal=None):
 
 
 def get_milestone_checklist():
-    """{usia kelompok (int): {teks milestone: "terlihat" | "belum"}}; yang belum diisi tidak ada."""
+    """{usia kelompok (int): {teks milestone: "terlihat" | "belum" | "hilang"}}; yang belum diisi tidak ada."""
     return {int(usia): isi for usia, isi in _data().get("milestone", {}).get("checklist", {}).items()}
 
 
@@ -197,11 +201,11 @@ def get_checkins():
     return sorted(riwayat, key=lambda r: (r["tanggal"], r["usia_bulan"]), reverse=True)
 
 
-def save_checkin(usia_bulan, jawaban, total, tanggal):
+def save_checkin(usia_bulan, jawaban, total, tanggal, hasil=None):
     """Simpan checklist satu kelompok usia dan catat check-in-nya.
 
     Check-in kedua pada tanggal dan kelompok usia yang sama menggantikan yang pertama. Jika semua jawaban
-    dikosongkan, check-in tanggal itu dihapus.
+    dikosongkan, check-in tanggal itu dihapus. hasil: tingkat kesimpulan dari perkembangan.evaluate() untuk riwayat.
     """
     data = _read()
     milestone = data["milestone"]
@@ -210,10 +214,15 @@ def save_checkin(usia_bulan, jawaban, total, tanggal):
     milestone["riwayat"] = [
         r for r in milestone["riwayat"] if (r["tanggal"], r["usia_bulan"]) != (hari, usia_bulan)
     ]
+    if hasil:  # kesimpulannya berlaku untuk seluruh checklist, jadi check-in lain di tanggal ini ikut diperbarui
+        for r in milestone["riwayat"]:
+            if r["tanggal"] == hari:
+                r["hasil"] = hasil
     if jawaban:
         isi = list(jawaban.values())
         milestone["riwayat"].append({
             "tanggal": hari, "usia_bulan": usia_bulan, "terlihat": isi.count(TERLIHAT),
-            "belum": isi.count(BELUM_TERLIHAT), "total": total,
+            "belum": isi.count(BELUM_TERLIHAT) + isi.count(HILANG), "total": total,
+            **({"hasil": hasil} if hasil else {}),
         })
     _write(data)

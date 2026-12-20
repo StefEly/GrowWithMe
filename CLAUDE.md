@@ -307,7 +307,7 @@ Merekomendasikan artikel edukasi berdasarkan hasil check-in milestone (misalnya 
 
 **Parenting Knowledge Hub (19 Desember 2026):** `pages/info.py` dan `core/konten.py`. Menampilkan 31 bacaan dari `risk_awareness.csv` (26) dan `knowledge_base.csv` (5). Tiga belas entri knowledge base lainnya tidak ditampilkan karena judul dan isinya sama dengan risk_awareness. Kategori: Pertumbuhan Anak 7, Nutrisi 4, Imunisasi 4, Tahapan Perkembangan 5, Kesehatan Anak 4 (KIPI), dan "Kapan harus segera ke fasilitas kesehatan" 7 (RISK001–RISK007, `tanda_bahaya_darurat`). Tidak ada halaman Risk Awareness terpisah. Ada kotak cari dan saringan umur; artikel tanpa rentang usia selalu lolos saringan. Tata letak portal berita: satu artikel unggulan (berganti tiap hari, bukan tanda bahaya), daftar kartu bergambar kecil, dan pop up isi lengkap. Semua artikel bergaya netral, **tanpa merah**, dan pop up isinya tanpa maskot; entri tanda bahaya hanya diberi chip "Penting diketahui". Gambar kecil memakai pose Wippy di atas gradien kategori (sesi D); pemetaannya hanya ada di `ARTICLE_THUMBS` (`core/ui.py`). Kategori tanda bahaya dan artikel "Penting diketahui" tetap memakai emoji tanpa maskot. RISK023 dan RISK024 menyebut check-in milestone di aplikasi, yang kini ada di halaman Milestone.
 
-**Kartu "Perlu diperhatikan" di Beranda (sesi C2, diubah di sesi D):** `core/dashboard.py`, menurut urutan ini; isi lengkapnya di pop up.
+**Kartu "Perlu diperhatikan" di Beranda (sesi C2, diubah di sesi D dan H):** `core/dashboard.py`, menurut urutan ini; isi lengkapnya di pop up. Letaknya di bawah grid menu (sesi H). Deskripsi kartu adalah kalimat pertama `langkah_selanjutnya` dari materinya, sedangkan keadaan anak ada di baris terpisah "Catatan si kecil". Kalimat pembuka materi tidak dipakai, karena pembuka RISK016 menyebut kematian.
 
 | Pemicu | Materi | Gaya |
 | --- | --- | --- |
@@ -470,7 +470,7 @@ Aturan tambahan:
 
 Pertanyaan tentang REST API buatan sendiri tidak lagi relevan, karena backend Flask dibatalkan.
 
-### 6.1 Aplikasi Streamlit: Tahap 1, 1.5, dan sesi C1–G — Sedang dikerjakan (kode selesai dan lulus uji otomatis; tampilan di browser perlu diverifikasi)
+### 6.1 Aplikasi Streamlit: Tahap 1, 1.5, dan sesi C1–H — Sedang dikerjakan (kode selesai dan lulus uji otomatis; tampilan di browser perlu diverifikasi)
 
 Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.py`
 
@@ -484,7 +484,7 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 - **Imunisasi:** lihat Fitur 2 di Bagian 3. **Milestone:** lihat Fitur 3B. **Wippy:** lihat Fitur 1. **Knowledge Hub:** lihat Fitur 4.
 - **Navigasi bawah:** Beranda, Tumbuh, Wippy, Imunisasi, Profil. Milestone dan Knowledge Hub dibuka dari Beranda atau dari chat.
 - **Alamat langsung:** buka aplikasi lewat `http://localhost:8501`. Jika alamat halaman (misalnya `/imunisasi`) dibuka langsung sebelum Beranda pernah dimuat sejak server menyala, Streamlit memakai mode lama folder `pages/`, sehingga CSS, navigasi bawah, dan tombol Kembali tidak muncul. Belum diperbaiki.
-- **Format penyimpanan versi 2 (sesi G):** `{"versi": 2, "aktif": id, "anak": [{"id", "profil", "pengukuran", "imunisasi", "milestone"}]}`, sama untuk mode lokal dan publik. File versi 1 dimigrasi di memori; saat pertama kali ditulis ulang, aslinya disalin ke `data/profil.sebelum-multi-anak.json` (tidak pernah ditimpa; masuk `.gitignore`). Jika penyalinan gagal, data tidak ditulis. Kode lama tidak bisa membaca versi 2 dan akan menganggapnya rusak.
+- **Format penyimpanan versi 2 (sesi G):** `{"versi": 2, "aktif": id, "anak": [{"id", "foto", "profil", "pengukuran", "imunisasi", "milestone"}]}`, sama untuk mode lokal dan publik. File versi 1 dimigrasi di memori; saat pertama kali ditulis ulang, aslinya disalin ke `data/profil.sebelum-multi-anak.json` (tidak pernah ditimpa; masuk `.gitignore`). Jika penyalinan gagal, data tidak ditulis. Kode lama tidak bisa membaca versi 2 dan akan menganggapnya rusak.
   - Anak aktif berlaku per sesi browser. Jika anak yang sedang dibuka dihapus dari tab lain, penyimpanan dibatalkan dengan pesan (`AnakTidakAda`), bukan ditulis ke anak lain.
 - **Penyimpanan:** `data/profil.json` hanya berisi data mentah; umur, status, dan Z-Score dihitung ulang saat ditampilkan. File ini berisi data pribadi anak: jangan dimasukkan ke Git. Folder proyek berada di OneDrive, sehingga file ini dapat ikut tersinkron ke cloud.
 - Pengaturan: `.streamlit/config.toml` mematikan statistik penggunaan Streamlit. Akses dari luar komputer ini ditolak oleh `core/storage.py` dalam mode lokal (lihat "Siap deploy" di bawah). Font disimpan di `static/fonts/` (tidak butuh internet; lihat sesi F).
@@ -492,7 +492,7 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 - **Keputusan warna (sesi D):** merah hanya untuk pesan darurat Wippy, peringatan KIPI gawat, serta hasil Pendek/Sangat pendek (kartu hasil dan RISK012 di Beranda; kartu hasil "Pendek" bernada oranye). Artikel, milestone, dan imunisasi di Beranda netral. Warna utama tombol `#2F6B45` (sebelumnya `#6B9E78`, kontras teks putihnya kurang). Teks caption, sudut kolom isian, dan expander diseragamkan di `style.css`; ruang kanan grafik ditambah supaya "0 (median)" tidak terpotong.
 - **Bug grafik (Tahap 1.5):** `padding=12` membuat Streamlit gagal menggambar grafik ("Cannot create property 'bottom' on number '12'"). Padding sudah dihapus; jangan mengisi padding Altair dengan angka tunggal. Sudah dicek lewat Chrome headless (19 Desember 2026): grafik tergambar dan tidak ada error JavaScript. AppTest sendiri tidak menjalankan JavaScript.
 - **Penanganan input tidak wajar (diperbaiki 19 Desember 2026):** halaman menangkap `ValueError`, bukan `InputError`. Setelah Streamlit memuat ulang modul, predictor di cache masih memakai kelas `InputError` lama sehingga `except InputError` tidak cocok. Pengukuran yang ditolak tidak disimpan.
-- **Uji otomatis (`tests/uji_aplikasi.py`, mode `predict`, `pages`, `maskot`, `imunisasi`, `milestone`, `konteks`, `darurat`, `wippy`, `info`, `pembuka`, `beranda`, `skenario`, `publik`, `tampilan`, `milestone_hasil`, `lingkar_kepala`, dan `multi_anak`; 20 Desember 2026, 17 mode lulus):** semua halaman berjalan tanpa error (Streamlit AppTest), alur simpan/hapus/validasi, contoh prediksi, dan kurva WHO cocok dengan rumus di `growth_predictor.py`, dan spesifikasi grafik tanpa padding berupa angka. Mode `info` juga memeriksa bahwa Knowledge Hub bebas warna merah. Perpindahan halaman di AppTest melewati `app.py`, kecuali lewat `buka()` di mode `tampilan` dan `publik`, yang memaksanya memakai `st.navigation`; tombol Kembali dan footer diuji dengan cara itu. Navigasi bawah tetap dicek di browser. Cek Chrome headless sesi C1 (lebar 430 dan 360px, profil contoh): tanpa error, tanpa geser samping, dan pop up berhenti di atas navigasi bawah. Jangan menjalankan semua mode sekaligus: 12 proses bersamaan menghabiskan memori (maksimal sekitar 4). Sesi D dicek dengan cara yang sama di 430 dan 360px: semua halaman, pop up Milestone, chip kategori, tombol Kembali, dan navigasi bawah tidak menutupi isi. Sesi C2 dicek dengan cara yang sama pada salinan aplikasi (splash, pengenalan, Beranda, Pertumbuhan, Wippy, Knowledge Hub, anak di atas 60 bulan). Sesi G: alur tambah anak, ganti anak, ukur, check-in, Hasil Perkembangan, dan hapus anak, pada mode lokal dan publik, 430 dan 360px.
+- **Uji otomatis (`tests/uji_aplikasi.py`, mode `predict`, `pages`, `maskot`, `imunisasi`, `milestone`, `konteks`, `darurat`, `wippy`, `info`, `pembuka`, `beranda`, `skenario`, `publik`, `tampilan`, `milestone_hasil`, `lingkar_kepala`, `multi_anak`, `foto_profil`, dan `form_reset`; 20 Desember 2026, 19 mode lulus):** semua halaman berjalan tanpa error (Streamlit AppTest), alur simpan/hapus/validasi, contoh prediksi, dan kurva WHO cocok dengan rumus di `growth_predictor.py`, dan spesifikasi grafik tanpa padding berupa angka. Mode `info` juga memeriksa bahwa Knowledge Hub bebas warna merah. Perpindahan halaman di AppTest melewati `app.py`, kecuali lewat `buka()` di mode `tampilan` dan `publik`, yang memaksanya memakai `st.navigation`; tombol Kembali dan footer diuji dengan cara itu. Navigasi bawah tetap dicek di browser. Cek Chrome headless sesi C1 (lebar 430 dan 360px, profil contoh): tanpa error, tanpa geser samping, dan pop up berhenti di atas navigasi bawah. Jangan menjalankan semua mode sekaligus: 12 proses bersamaan menghabiskan memori (maksimal sekitar 4). Sesi D dicek dengan cara yang sama di 430 dan 360px: semua halaman, pop up Milestone, chip kategori, tombol Kembali, dan navigasi bawah tidak menutupi isi. Sesi C2 dicek dengan cara yang sama pada salinan aplikasi (splash, pengenalan, Beranda, Pertumbuhan, Wippy, Knowledge Hub, anak di atas 60 bulan). Sesi G: alur tambah anak, ganti anak, ukur, check-in, Hasil Perkembangan, dan hapus anak, pada mode lokal dan publik, 430 dan 360px. Sesi H: urutan Beranda, unggah dan hapus foto, ubah data, tambah anak, dan pengukuran, dengan kombinasi yang sama.
 
 - **Uji skenario Wippy (sesi D):** 10 kasus, hasil apa adanya di `tests/hasil_uji_wippy.md`: 8 sesuai, 2 tidak sesuai ("Anakku suka lepeh makanan…" mendapat saran MPASI, bukan FAQ 12; "Umur segini harusnya anakku sudah bisa apa aja?" dijawab cadangan karena lapisan konteks tidak mengenalinya). Pola dan chatbot tidak diubah karenanya. Ini uji fungsi, bukan ukuran akurasi.
 
@@ -504,6 +504,15 @@ Menjalankan dari folder proyek: `.venv\Scripts\python.exe -m streamlit run app.p
 - **FAQ aplikasi** (`core/faq_aplikasi.py`): 11 pertanyaan tentang cara memakai aplikasi, di bawah Beranda (juga tanpa profil). Terpisah dari `chatbot/faq.csv`. Jawaban tentang penyimpanan data mengikuti mode yang aktif.
 - **Tab:** chip Beranda, kategori Knowledge Hub, dan "Lompat ke usia" berupa satu baris yang digeser ke samping; ukurannya tidak berubah saat dipilih. Skrip kecil di footer (`GESER_TAB`) menggeser tab yang baru dipilih ke tengah. Kelompok usia Milestone tetap berupa kotak pilihan.
 - **Animasi:** isi halaman masuk 220 ms (`page_transition()`). Pembungkus navigasi bawah dan splash harus dikecualikan, karena `transform` merusak `position: fixed`. Semua animasi mati jika `prefers-reduced-motion` aktif.
+
+**Foto profil dan formulir (sesi H, 20 Desember 2026):**
+
+- **Halaman Profil** menampilkan kartu profil; "Ubah data", "Ganti foto", dan "Tambah anak" membuka pop up dengan tombol Batal. Formulir hanya terbuka langsung jika belum ada profil.
+- **Formulir setelah simpan:** berhasil → pop up tertutup atau kolom kosong lagi; ditolak → isian tetap ada beserta pesannya. Caranya dengan nomor di kunci widget (`fresh_form()` di `core/profile_form.py`, `ukur_form_ke` di `pages/pertumbuhan.py`), bukan `clear_on_submit`, yang juga mengosongkan isian yang ditolak. Checklist Milestone dan status Imunisasi sengaja tidak dikosongkan, karena pilihannya memang menampilkan catatan yang tersimpan.
+- **Pemrosesan foto** (`core/foto.py`, Pillow): JPG/PNG/WEBP sampai 5 MB dan 50 megapiksel, orientasi diperbaiki, dipotong persegi dari tengah, 256×256 px, lalu disimpan sebagai JPEG baru tanpa EXIF, lokasi GPS, komentar, dan profil warna.
+- **Penyimpanan foto:** mode lokal di `data/foto/<id anak>.jpg` (masuk `.gitignore`), dan `profil.json` hanya berisi nama filenya di field `foto`. Mode publik hanya di `st.session_state["gwm_foto"]`. Menghapus anak ikut menghapus fotonya; jika fotonya tidak bisa dihapus, anaknya juga tidak dihapus.
+- **Batas file sementara:** bawaannya Starlette menaruh unggahan di atas 1 MB di file sementara server. `core/foto.py` menaikkan `MultiPartParser.spool_max_size` supaya foto tetap di memori. Periksa lagi jika Streamlit atau Starlette diperbarui.
+- Foto tampil di kartu Profil, pemilih anak (lewat CSS, karena labelnya hanya menerima teks), dan kartu anak di Beranda.
 
 **Siap deploy (sesi E, 19 Desember 2026): Streamlit Community Cloud lewat GitHub.** Push dan deploy dilakukan sendiri oleh tim; **belum pernah dijalankan di Community Cloud**.
 
@@ -595,7 +604,7 @@ Aplikasi harus:
 4. Memverifikasi isi `referensi/` (lihat `SUMBER.md`) dan data milestone terhadap dokumen CDC dan WHO, memverifikasi data imunisasi terhadap Kepmenkes, dan mengisi `vaksin_deskripsi.csv`.
 5. Membuat perhitungan dan grafik Berat Badan menurut Umur dan Berat Badan menurut Panjang/Tinggi Badan.
 6. Push ke GitHub dan deploy ke Streamlit Community Cloud (langkah di README.md), lalu memastikan baris "Versi demo" muncul di footer.
-7. Memeriksa tampilan sesi C2, D, F, dan G di browser (splash, pengenalan, Beranda, pop up Milestone, Hasil Perkembangan, lingkar kepala, pilihan anak, font, tab, FAQ, footer).
+7. Memeriksa tampilan sesi C2, D, F, G, dan H di browser (foto profil, splash, pengenalan, Beranda, pop up Milestone, Hasil Perkembangan, lingkar kepala, pilihan anak, font, tab, FAQ, footer).
 
 ## 10. Struktur Repositori (bagian utama)
 
@@ -610,7 +619,8 @@ ML/
 │   ├── immunization.py            # jadwal, status dosis, dan materi risiko imunisasi
 │   ├── dashboard.py               # ringkasan Beranda dan pemicu "Perlu diperhatikan"
 │   ├── pembuka.py                 # splash dan pengenalan aplikasi
-│   ├── profile_form.py            # formulir dan validasi profil
+│   ├── profile_form.py            # formulir dan validasi profil serta foto
+│   ├── foto.py                    # potong, perkecil, dan buang metadata foto profil
 │   ├── konten.py                  # artikel Knowledge Hub, milestone per usia, aktivitas (opsional)
 │   ├── darurat.py                 # tanda bahaya lapisan aplikasi, dijalankan paling awal
 │   ├── wippy_context.py           # lapisan konteks Wippy (regex), terpisah dari chatbot v3
@@ -629,6 +639,7 @@ ML/
 ├── data/konten/                   # CSV konten (imunisasi, risk_awareness, milestone, dll.)
 ├── referensi/                     # tabel lingkar kepala WHO, aturan milestone, kegiatan stimulasi, SUMBER.md
 ├── data/profil.json               # dibuat saat profil disimpan; data pribadi, jangan masuk Git
+├── data/foto/                     # foto profil anak; data pribadi, jangan masuk Git
 ├── requirements.txt               # paket aplikasi, versi persis dari .venv
 ├── requirements-dev.txt           # tambahan untuk notebook dan eksperimen
 ├── .gitignore, .gitattributes     # aturan Git

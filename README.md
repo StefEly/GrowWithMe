@@ -12,6 +12,7 @@ Pendamping digital untuk orang tua baru dalam memantau tumbuh kembang anak usia 
 - **Imunisasi:** jadwal nasional 0–18 bulan dan catatan dosis.
 - **Milestone:** checklist kemampuan per usia dari CDC, kesimpulan Hasil Perkembangan berbasis aturan, dan ide kegiatan di rumah.
 - **Beberapa anak:** sampai 5 profil dengan catatan terpisah. Pilih anaknya di Beranda atau Profil.
+- **Foto profil:** bisa diganti per anak. Foto diperkecil dan metadatanya (termasuk lokasi) dibuang sebelum disimpan.
 - **Knowledge Hub:** 31 bacaan singkat beserta sumbernya.
 
 Semuanya berjalan lokal, tanpa API AI eksternal.
@@ -50,7 +51,7 @@ Uji otomatis: `.venv\Scripts\python.exe tests/uji_aplikasi.py <mode>`. Daftar mo
 
 5. Tekan **Deploy**, lalu pastikan baris "Versi demo" muncul di footer (bagian paling bawah halaman).
 
-**Mode publik** menyimpan data di sesi browser tiap pengunjung, bukan di `data/profil.json`. Pengunjung tidak bisa melihat data satu sama lain, dan datanya hilang saat tab ditutup atau dimuat ulang. Jangan memasukkan data identitas sungguhan.
+**Mode publik** menyimpan data di sesi browser tiap pengunjung, bukan di `data/profil.json`. Pengunjung tidak bisa melihat data satu sama lain, dan datanya hilang saat tab ditutup atau dimuat ulang. Foto profil juga hanya ada di sesi itu. Jangan memasukkan data identitas atau foto anak sungguhan.
 
 Tanpa `PUBLIC_MODE`, aplikasi memakai mode lokal dan menolak pengunjung dari luar komputer yang menjalankannya. Untuk mencoba mode publik di komputer sendiri:
 
@@ -64,7 +65,9 @@ $env:GWM_PUBLIC_MODE = "1"
 Dalam mode lokal, semua catatan ada di `data/profil.json`. File dari versi lama (satu anak) tetap terbaca. Saat pertama kali ada data yang disimpan, file lamanya disalin ke `data/profil.sebelum-multi-anak.json`, lalu formatnya diperbarui.
 
 - Versi aplikasi yang lama tidak bisa membaca format baru. Untuk kembali ke versi lama, pakai file cadangan itu.
-- Menghapus profil di aplikasi tidak menghapus file cadangan. Hapus sendiri jika sudah tidak diperlukan.
+- Foto profil ada di `data/foto/`, satu file per anak, dan tidak ikut ke Git. Untuk mencadangkan semuanya, salin `data/profil.json` dan `data/foto/`.
+- Jika folder proyek berada di OneDrive, catatan dan foto anak bisa ikut tersinkron ke cloud.
+- Menghapus profil di aplikasi ikut menghapus fotonya, tetapi tidak menghapus file cadangan. Hapus sendiri jika sudah tidak diperlukan.
 
 ## Struktur folder
 
@@ -81,6 +84,7 @@ Dalam mode lokal, semua catatan ada di `data/profil.json`. File dari versi lama 
 | `data/konten/` | Data imunisasi, milestone, dan bacaan |
 | `referensi/` | Tabel lingkar kepala WHO, aturan milestone, ide kegiatan, dan catatan sumbernya (`SUMBER.md`) |
 | `data/profil.json` | Data anak, dibuat otomatis. Data pribadi: jangan dibagikan |
+| `data/foto/` | Foto profil anak, dibuat otomatis. Data pribadi: jangan dibagikan |
 | `tests/` | Uji otomatis dan hasil uji skenario Wippy |
 
 ## Sumber data
